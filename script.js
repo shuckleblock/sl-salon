@@ -234,6 +234,15 @@ function renderServices(category) {
   const container = document.getElementById('service-list');
   if (!container) return;
 
+  const existingRows = container.querySelectorAll('.service-row[data-category]');
+  if (existingRows.length > 0) {
+    existingRows.forEach((row) => {
+      const matches = row.getAttribute('data-category') === category;
+      row.classList.toggle('is-hidden', !matches);
+    });
+    return;
+  }
+
   const items = SERVICES_DATA[category] || [];
   container.innerHTML = items
     .map((item) => {
@@ -242,6 +251,7 @@ function renderServices(category) {
       return `
         <a
           class="service-row"
+          data-category="${category}"
           href="${VAGARO_SERVICES_URL}"
           target="_blank"
           rel="noopener noreferrer"
