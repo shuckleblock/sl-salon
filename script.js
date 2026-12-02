@@ -4,47 +4,52 @@
 
 const VAGARO_URL = 'https://www.vagaro.com/slsalon';
 
+const ICON_PLUS =
+  '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
+const ICON_CHECK =
+  '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
 const SERVICES_DATA = {
   cuts: [
     {
       id: 'womens-haircut',
       name: "Women's Haircut",
-      desc: 'A customized haircut designed by Song to fit your individual style and preferences. Final pricing may vary by length and density.',
+      desc: 'A tailored haircut shaped by Song to suit your hair texture and daily routine. Final pricing varies by length and density.',
       price: 45,
       startingAt: false
     },
     {
       id: 'womens-long-layer',
       name: "Women's Long Layer Cut",
-      desc: 'Soft long layers that add natural movement and dimension while preserving length for versatile, effortless styling.',
+      desc: 'Soft long layers that add natural movement and shape while keeping your overall length.',
       price: 55,
       startingAt: false
     },
     {
       id: 'haircut-shampoo',
       name: 'Haircut & Shampoo',
-      desc: "Customized women's haircut paired with a refreshing salon shampoo cleanse and finish.",
+      desc: "Customized women's haircut paired with a salon shampoo cleanse and finish.",
       price: 60,
       startingAt: true
     },
     {
       id: 'mens-haircut',
       name: "Men's Haircut",
-      desc: 'A customized haircut tailored to your natural hair texture and style preferences. Shampoo included.',
+      desc: 'Tailored haircut shaped for your natural texture and growth pattern. Shampoo included.',
       price: 35,
       startingAt: false
     },
     {
       id: 'girls-haircut',
       name: "Girl's Haircut",
-      desc: "Stylish, age-appropriate cuts tailored to each child's personality in a relaxed, comfortable setting.",
+      desc: 'Age-appropriate haircut shaped comfortably in a calm, kid-friendly studio.',
       price: 35,
       startingAt: false
     },
     {
       id: 'boys-haircut',
       name: "Boy's Haircut",
-      desc: "A customized children's haircut thoughtfully shaped to fit individual style and preferences.",
+      desc: "Customized children's haircut tailored to fit your child's hair type and style.",
       price: 30,
       startingAt: false
     }
@@ -53,56 +58,56 @@ const SERVICES_DATA = {
     {
       id: 'digital-perm',
       name: 'Digital Perm',
-      desc: 'Precision thermal wave shaping using Korean & Japanese techniques for soft, lasting, effortless curls.',
+      desc: 'Thermal wave shaping using Korean and Japanese techniques for soft, lasting curls.',
       price: 200,
       startingAt: true
     },
     {
       id: 'japanese-magic-straight',
       name: 'Japanese Magic Straightening',
-      desc: 'Permanently smooths and straightens hair for a sleek, silky, frizz-free finish.',
+      desc: 'Thermal reconditioning that smooths and straightens hair for a sleek, frizz-free finish.',
       price: 200,
       startingAt: false
     },
     {
       id: 'perm',
       name: 'Perm',
-      desc: 'Classic wave and curl shaping designed to enhance natural body, movement, and volume.',
+      desc: 'Classic wave and curl shaping to add natural body, movement, and volume.',
       price: 120,
       startingAt: true
     },
     {
       id: 'perm-haircut',
       name: 'Perm & Haircut',
-      desc: 'Full customized perm service paired with a precision haircut to frame your new texture.',
+      desc: 'Full customized perm service paired with a haircut to frame your new texture.',
       price: 140,
       startingAt: true
     },
     {
       id: 'spiral-perm',
       name: 'Spiral Perm',
-      desc: 'Vertical-direction perm crafted for defined, cascading spiral curls with graceful bounce.',
+      desc: 'Vertical-direction perm crafted for defined, cascading spiral curls with bounce.',
       price: 200,
       startingAt: true
     },
     {
       id: 'roll-straightening',
       name: 'Roll Straightening',
-      desc: 'Regular body perm technique creating polished, soft natural bend and effortless volume.',
+      desc: 'Body perm technique that adds a soft natural bend and volume at the ends.',
       price: 130,
       startingAt: true
     },
     {
       id: 'mens-perm-haircut',
       name: "Men's Perm & Haircut",
-      desc: 'Adds modern Korean-style texture, natural wave, and volume paired with a customized haircut.',
+      desc: 'Korean-style texture, soft wave, and volume paired with a customized haircut.',
       price: 100,
       startingAt: true
     },
     {
       id: 'bang-perm',
       name: 'Bang Perm',
-      desc: 'Delicate fringe shaping to create an airy, stylish sweep that holds its shape effortlessly.',
+      desc: 'Gentle fringe shaping for an airy sweep that holds its curve day to day.',
       price: 50,
       startingAt: true
     }
@@ -111,14 +116,14 @@ const SERVICES_DATA = {
     {
       id: 'keratin-japanese-magic',
       name: 'Keratin & Japanese Magic Straightening',
-      desc: 'Our signature dual-restoration ritual: Japanese Magic Straightening followed by a deeply nourishing Keratin Treatment.',
+      desc: 'Two-step smoothing treatment: Japanese Magic Straightening followed by a nourishing keratin infusion.',
       price: 350,
       startingAt: true
     },
     {
       id: 'keratin-treatment',
       name: 'Keratin Treatment',
-      desc: 'Smooths and relaxes the hair cuticle with restorative keratin for luminous shine and lasting hair health.',
+      desc: 'Relaxes and seals the hair cuticle with keratin to reduce frizz and restore shine.',
       price: 200,
       startingAt: true
     }
@@ -127,63 +132,63 @@ const SERVICES_DATA = {
     {
       id: 'color',
       name: 'All-Over Color',
-      desc: 'Rich permanent or semi-permanent color formulated for vibrant tone or seamless grey coverage.',
+      desc: 'Permanent or semi-permanent color formulated for rich tone or full grey coverage.',
       price: 120,
       startingAt: true
     },
     {
       id: 'color-haircut',
       name: 'Color & Haircut',
-      desc: 'All-over permanent or semi-permanent color paired with a customized salon haircut.',
+      desc: 'All-over permanent or semi-permanent color paired with a customized haircut.',
       price: 140,
       startingAt: true
     },
     {
       id: 'touch-up',
       name: 'Root Touch Up',
-      desc: 'Targeted root color refresh to seamlessly blend regrowth and maintain polished depth.',
+      desc: 'Targeted root color application to blend regrowth and maintain even depth.',
       price: 100,
       startingAt: true
     },
     {
       id: 'touch-up-haircut',
       name: 'Touch Up & Haircut',
-      desc: 'Seamless root color application paired with a customized haircut.',
+      desc: 'Root color refresh paired with a customized salon haircut.',
       price: 100,
       startingAt: true
     },
     {
       id: 'hair-manicure',
       name: 'Hair Manicure',
-      desc: 'Translucent Korean hair manicure gloss to coat the hair with mirror-like luster and gentle tone.',
+      desc: 'Translucent Korean gloss treatment that coats hair with gentle tone and shine.',
       price: 100,
       startingAt: true
     },
     {
       id: 'mens-color-haircut',
       name: "Men's Color & Haircut",
-      desc: 'Natural grey blending or custom tone paired with a tailored men’s haircut.',
+      desc: "Natural grey blending or custom tone paired with a tailored men's haircut.",
       price: 80,
       startingAt: true
     },
     {
       id: 'color-partial-highlight',
       name: 'Color & Partial Highlight',
-      desc: 'All-over permanent or semi-permanent color with partial highlights covering approximately half the head.',
+      desc: 'All-over color paired with partial highlights covering roughly half the head.',
       price: 160,
       startingAt: true
     },
     {
       id: 'color-partial-highlight-cut',
       name: 'Color, Partial Highlight & Haircut',
-      desc: 'All-over color with partial highlights covering approximately half the head plus a customized haircut.',
+      desc: 'All-over color with partial highlights covering roughly half the head plus a haircut.',
       price: 180,
       startingAt: true
     },
     {
       id: 'color-full-highlight',
       name: 'Color & Full Highlight',
-      desc: 'All-over permanent or semi-permanent color paired with full dimensional highlights and shadow-root artistry.',
+      desc: 'All-over color paired with full dimensional highlights and shadow-root blending.',
       price: 230,
       startingAt: true
     },
@@ -197,7 +202,7 @@ const SERVICES_DATA = {
     {
       id: 'color-correction',
       name: 'Color Correction',
-      desc: 'Bespoke corrective color formulation to rebalance unwanted tones and restore hair harmony.',
+      desc: 'Custom corrective color formulation to rebalance uneven tones and restore consistency.',
       price: 120,
       startingAt: true
     }
@@ -206,14 +211,14 @@ const SERVICES_DATA = {
     {
       id: 'partial-highlight',
       name: 'Partial Highlight',
-      desc: 'Thoughtfully placed foils to bring soft, sunlit brightness around the crown and face.',
+      desc: 'Placed foils to add natural brightness around the crown and face.',
       price: 100,
       startingAt: true
     },
     {
       id: 'full-highlight',
       name: 'Full Highlight',
-      desc: 'Full dimensional foil artistry creating refined contrast and luminous brightening throughout.',
+      desc: 'Full dimensional foil work for even contrast and brightening throughout.',
       price: 160,
       startingAt: true
     },
@@ -247,9 +252,9 @@ function renderServices(category) {
     .map((item) => {
       const isSelected = selectedIds.has(item.id);
       const priceLabel = item.startingAt ? `$${item.price}+` : `$${item.price}`;
-      const priceNote = item.startingAt ? 'Starting at' : 'Standard rate';
+      const priceNote = item.startingAt ? 'Starting rate' : 'Standard rate';
       return `
-        <article class="service-row">
+        <article class="service-row ${isSelected ? 'selected' : ''}">
           <div>
             <h3 class="service-name">${item.name}</h3>
             <p class="service-desc">${item.desc}</p>
@@ -265,7 +270,7 @@ function renderServices(category) {
               data-service-id="${item.id}"
               aria-pressed="${isSelected}"
             >
-              ${isSelected ? 'Added ✓' : '+ Add'}
+              ${isSelected ? `${ICON_CHECK} Added` : `${ICON_PLUS} Add`}
             </button>
           </div>
         </article>
@@ -294,6 +299,9 @@ function updateVisitBar() {
 
   if (selectedIds.size === 0) {
     bar.classList.remove('visible');
+    bar.setAttribute('aria-hidden', 'true');
+    bar.inert = true;
+    stats.textContent = '';
     return;
   }
 
@@ -310,6 +318,8 @@ function updateVisitBar() {
   const label = selectedIds.size === 1 ? '1 service' : `${selectedIds.size} services`;
   const prefix = hasStarting ? 'Starting at ' : 'Est. ';
   stats.textContent = `${label} · ${prefix}$${totalPrice}`;
+  bar.setAttribute('aria-hidden', 'false');
+  bar.inert = false;
   bar.classList.add('visible');
 }
 
@@ -410,7 +420,7 @@ function initScrollReveal() {
         }
       });
     },
-    { threshold: 0.12 }
+    { threshold: 0.02, rootMargin: '0px 0px 80px 0px' }
   );
 
   nodes.forEach((n) => observer.observe(n));
