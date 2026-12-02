@@ -317,14 +317,14 @@ button {
 }
 
 .brand-badge {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background-color: var(--bg-espresso);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px;
+  padding: 2px;
   flex-shrink: 0;
   border: 1px solid var(--line-strong);
 }
@@ -333,7 +333,6 @@ button {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: lighten;
 }
 
 .brand-text {
@@ -626,12 +625,12 @@ button {
   position: absolute;
   left: 20px;
   bottom: 20px;
-  width: 88px;
-  height: 88px;
+  width: 108px;
+  height: 108px;
   border-radius: 50%;
   background-color: var(--bg-espresso);
-  padding: 8px;
-  border: 1px solid rgba(242, 237, 228, 0.18);
+  padding: 6px;
+  border: 1px solid rgba(242, 237, 228, 0.22);
   box-shadow: var(--shadow-float);
   display: flex;
   align-items: center;
@@ -642,7 +641,6 @@ button {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  mix-blend-mode: lighten;
 }
 
 .visual-caption {
@@ -1218,12 +1216,10 @@ button {
 }
 
 .ratings-crest {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
+  width: 112px;
+  height: 112px;
   object-fit: contain;
   margin: 0 auto 20px;
-  mix-blend-mode: lighten;
 }
 
 .ratings-wrap .eyebrow {
@@ -1460,11 +1456,10 @@ button {
 }
 
 .footer-logo-img {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   object-fit: contain;
   flex-shrink: 0;
-  mix-blend-mode: lighten;
 }
 
 .footer-brand p {
