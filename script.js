@@ -4,11 +4,6 @@
 
 const VAGARO_URL = 'https://www.vagaro.com/slsalon';
 
-const ICON_PLUS =
-  '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>';
-const ICON_CHECK =
-  '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-
 const SERVICES_DATA = {
   cuts: [
     {
@@ -232,48 +227,7 @@ const SERVICES_DATA = {
   ]
 };
 
-const STORAGE_KEY = 'sl_salon_selected_services';
-const selectedIds = new Set();
 let activeCategory = 'cuts';
-
-function loadSelectedServices() {
-  try {
-    const raw =
-      localStorage.getItem(STORAGE_KEY) ||
-      sessionStorage.getItem(STORAGE_KEY) ||
-      '[]';
-    const saved = JSON.parse(raw);
-    if (Array.isArray(saved)) {
-      saved.forEach((id) => {
-        if (findServiceById(id)) selectedIds.add(id);
-      });
-    }
-  } catch {
-    // Ignore storage errors in restricted browsing modes
-  }
-}
-
-function saveSelectedServices() {
-  const payload = JSON.stringify([...selectedIds]);
-  try {
-    localStorage.setItem(STORAGE_KEY, payload);
-  } catch {
-    // Ignore storage errors
-  }
-  try {
-    sessionStorage.setItem(STORAGE_KEY, payload);
-  } catch {
-    // Ignore storage errors
-  }
-}
-
-function findServiceById(id) {
-  for (const list of Object.values(SERVICES_DATA)) {
-    const found = list.find((s) => s.id === id);
-    if (found) return found;
-  }
-  return null;
-}
 
 function renderServices(category) {
   const container = document.getElementById('service-list');
@@ -282,78 +236,22 @@ function renderServices(category) {
   const items = SERVICES_DATA[category] || [];
   container.innerHTML = items
     .map((item) => {
-      const isSelected = selectedIds.has(item.id);
       const priceLabel = item.startingAt ? `$${item.price}+` : `$${item.price}`;
       const priceNote = item.startingAt ? 'Starting rate' : 'Standard rate';
       return `
-        <article class="service-row ${isSelected ? 'selected' : ''}">
+        <article class="service-row">
           <div>
             <h3 class="service-name">${item.name}</h3>
             <p class="service-desc">${item.desc}</p>
           </div>
-          <div class="service-meta">
-            <div class="service-details">
-              <span class="service-price">${priceLabel}</span>
-              <span class="service-duration">${priceNote}</span>
-            </div>
-            <button
-              type="button"
-              class="service-select-btn ${isSelected ? 'selected' : ''}"
-              data-service-id="${item.id}"
-              aria-pressed="${isSelected}"
-            >
-              ${isSelected ? `${ICON_CHECK} Added` : `${ICON_PLUS} Add`}
-            </button>
+          <div class="service-details">
+            <span class="service-price">${priceLabel}</span>
+            <span class="service-duration">${priceNote}</span>
           </div>
         </article>
       `;
     })
     .join('');
-
-  container.querySelectorAll('.service-select-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-service-id');
-      if (selectedIds.has(id)) {
-        selectedIds.delete(id);
-      } else {
-        selectedIds.add(id);
-      }
-      saveSelectedServices();
-      renderServices(activeCategory);
-      updateVisitBar();
-    });
-  });
-}
-
-function updateVisitBar() {
-  const bar = document.getElementById('visit-bar');
-  const stats = document.getElementById('visit-bar-stats');
-  if (!bar || !stats) return;
-
-  if (selectedIds.size === 0) {
-    bar.classList.remove('visible');
-    bar.setAttribute('aria-hidden', 'true');
-    bar.inert = true;
-    stats.textContent = '';
-    return;
-  }
-
-  let totalPrice = 0;
-  let hasStarting = false;
-  selectedIds.forEach((id) => {
-    const svc = findServiceById(id);
-    if (svc) {
-      totalPrice += svc.price;
-      if (svc.startingAt) hasStarting = true;
-    }
-  });
-
-  const label = selectedIds.size === 1 ? '1 service' : `${selectedIds.size} services`;
-  const prefix = hasStarting ? 'Starting at ' : 'Est. ';
-  stats.textContent = `${label} · ${prefix}$${totalPrice}`;
-  bar.setAttribute('aria-hidden', 'false');
-  bar.inert = false;
-  bar.classList.add('visible');
 }
 
 function initTabs() {
@@ -505,20 +403,11 @@ function initGalleryFilters() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  loadSelectedServices();
   initHeaderAndMobile();
   initTabs();
   renderServices(activeCategory);
-  updateVisitBar();
   initBeforeAfterSlider();
   initGalleryFilters();
   initLightbox();
   initScrollReveal();
-
-  document.getElementById('visit-clear-btn')?.addEventListener('click', () => {
-    selectedIds.clear();
-    saveSelectedServices();
-    renderServices(activeCategory);
-    updateVisitBar();
-  });
 });
