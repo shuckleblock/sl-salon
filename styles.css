@@ -312,21 +312,47 @@ button {
 
 .brand-mark {
   display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--bg-espresso);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  flex-shrink: 0;
+  border: 1px solid var(--line-strong);
+}
+
+.brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .brand-monogram {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 20px;
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.05;
   color: var(--ink-primary);
 }
 
 .brand-wordmark {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1;
   color: var(--ink-muted);
 }
@@ -500,6 +526,7 @@ button {
 }
 
 .hero-frame {
+  position: relative;
   border-radius: var(--radius-panel);
   overflow: hidden;
   border: 1px solid var(--line);
@@ -508,10 +535,33 @@ button {
   aspect-ratio: 4 / 5;
 }
 
-.hero-frame img {
+.hero-frame > img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.hero-crest {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background-color: var(--bg-espresso);
+  padding: 8px;
+  border: 1px solid rgba(242, 237, 228, 0.18);
+  box-shadow: var(--shadow-float);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: lighten;
 }
 
 .visual-caption {
@@ -1183,6 +1233,16 @@ button {
   max-width: 840px;
   margin: 0 auto;
   text-align: center;
+  background-color: var(--bg-espresso);
+}
+
+.ratings-crest {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: contain;
+  margin: 0 auto 20px;
+  mix-blend-mode: lighten;
 }
 
 .ratings-wrap .eyebrow {
@@ -1416,6 +1476,14 @@ button {
 
 .footer-brand .brand-wordmark {
   color: var(--ink-on-dark-muted);
+}
+
+.footer-logo-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  flex-shrink: 0;
+  mix-blend-mode: lighten;
 }
 
 .footer-brand p {
