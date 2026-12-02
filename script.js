@@ -232,8 +232,40 @@ const SERVICES_DATA = {
   ]
 };
 
+const STORAGE_KEY = 'sl_salon_selected_services';
 const selectedIds = new Set();
 let activeCategory = 'cuts';
+
+function loadSelectedServices() {
+  try {
+    const raw =
+      localStorage.getItem(STORAGE_KEY) ||
+      sessionStorage.getItem(STORAGE_KEY) ||
+      '[]';
+    const saved = JSON.parse(raw);
+    if (Array.isArray(saved)) {
+      saved.forEach((id) => {
+        if (findServiceById(id)) selectedIds.add(id);
+      });
+    }
+  } catch {
+    // Ignore storage errors in restricted browsing modes
+  }
+}
+
+function saveSelectedServices() {
+  const payload = JSON.stringify([...selectedIds]);
+  try {
+    localStorage.setItem(STORAGE_KEY, payload);
+  } catch {
+    // Ignore storage errors
+  }
+  try {
+    sessionStorage.setItem(STORAGE_KEY, payload);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function findServiceById(id) {
   for (const list of Object.values(SERVICES_DATA)) {
@@ -286,6 +318,7 @@ function renderServices(category) {
       } else {
         selectedIds.add(id);
       }
+      saveSelectedServices();
       renderServices(activeCategory);
       updateVisitBar();
     });
@@ -472,9 +505,11 @@ function initGalleryFilters() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  loadSelectedServices();
   initHeaderAndMobile();
   initTabs();
   renderServices(activeCategory);
+  updateVisitBar();
   initBeforeAfterSlider();
   initGalleryFilters();
   initLightbox();
@@ -482,6 +517,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('visit-clear-btn')?.addEventListener('click', () => {
     selectedIds.clear();
+    saveSelectedServices();
     renderServices(activeCategory);
     updateVisitBar();
   });

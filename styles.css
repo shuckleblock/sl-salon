@@ -387,11 +387,17 @@ button {
   transition: transform var(--dur-fast) var(--ease);
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.active {
   color: var(--ink-primary);
 }
 
-.nav-links a:hover::after {
+.nav-links a.active {
+  font-weight: 500;
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
   transform: scaleX(1);
 }
 
@@ -448,6 +454,81 @@ button {
   font-size: 32px;
   line-height: 1.2;
   color: var(--ink-primary);
+}
+
+.mobile-nav-list a.active {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Home Highlights Strip & Subpage Section Spacing
+   ========================================================================== */
+.home-highlights {
+  background-color: var(--bg-stone);
+  padding: 64px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.highlight-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.highlight-card:hover {
+  border-color: var(--line-strong);
+}
+
+.highlight-card h2 {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink-primary);
+  margin: 8px 0 8px;
+}
+
+.highlight-card p {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink-secondary);
+}
+
+.highlight-card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.page-section-top {
+  padding-top: 56px;
+}
+
+@media (max-width: 920px) {
+  .highlights-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-section-top {
+    padding-top: 40px;
+  }
 }
 
 /* ==========================================================================

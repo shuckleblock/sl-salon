@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — SL Salon | Round Rock, TX</title>
+  <meta
+    name="description"
+    content="Real client transformations at SL Salon in Round Rock, TX — interactive Japanese Magic Straightening before-and-after slider, copper layers, spiral curls, and studio moments."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="icon" type="image/png" href="images/favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header id="site-header" class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-mark" aria-label="SL Salon Home">
+        <span class="brand-badge" aria-hidden="true">
+          <img src="images/sl-logo.jpg" alt="" class="brand-logo-img" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-monogram">SL Salon</span>
+          <span class="brand-wordmark">Round Rock, TX</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">Song Lee</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="portfolio.html" class="active" aria-current="page">Portfolio</a></li>
+          <li><a href="visit.html">Visit</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a
+          id="nav-book-btn"
+          href="https://www.vagaro.com/slsalon"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary btn-sm header-book-btn"
+        >
+          Book now
+        </a>
+        <button
+          id="mobile-toggle"
+          class="mobile-toggle"
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation">
+    <ul class="mobile-nav-list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">Song Lee</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="portfolio.html" class="active" aria-current="page">Portfolio</a></li>
+      <li><a href="visit.html">Visit</a></li>
+    </ul>
+    <a
+      href="https://www.vagaro.com/slsalon"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn btn-primary"
+    >
+      Book on Vagaro
+    </a>
+  </div>
+
+  <main id="top">
+    <!-- Real Client Lookbook & Transformation -->
+    <section class="client-gallery page-section-top">
+      <div class="container">
+        <div class="gallery-header reveal">
+          <div class="gallery-header-copy">
+            <p class="eyebrow">Client portfolio</p>
+            <h1 class="section-title">Work from the chair</h1>
+          </div>
+          <div class="gallery-filters" role="group" aria-label="Filter client gallery">
+            <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
+              All
+            </button>
+            <button type="button" class="filter-btn" data-filter="color" aria-pressed="false">
+              Color &amp; layers
+            </button>
+            <button type="button" class="filter-btn" data-filter="curls" aria-pressed="false">
+              Curls &amp; perms
+            </button>
+            <button type="button" class="filter-btn" data-filter="studio" aria-pressed="false">
+              Studio
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Before / After Transformation -->
+        <div class="ba-feature reveal">
+          <div class="ba-slider" aria-label="Before and After Japanese Magic Straightening comparison">
+            <img
+              src="images/clients/straightening-after.jpg"
+              alt="After Japanese Magic Straightening at SL Salon — smooth, glossy long dark hair"
+            />
+            <div id="ba-before-layer" class="ba-before-layer">
+              <img
+                src="images/clients/straightening-before.jpg"
+                alt="Before smoothing treatment at SL Salon — voluminous wavy frizz-prone hair"
+              />
+            </div>
+            <div id="ba-divider" class="ba-divider"></div>
+            <div id="ba-handle" class="ba-handle" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m18 8 4 4-4 4" />
+                <path d="M2 12h20" />
+                <path d="m6 8-4 4 4 4" />
+              </svg>
+            </div>
+            <span class="ba-badge ba-badge-before">Before</span>
+            <span class="ba-badge ba-badge-after">After</span>
+            <input
+              id="ba-range"
+              class="ba-range-input"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Compare before and after Japanese Magic Straightening"
+            />
+          </div>
+
+          <div class="ba-copy">
+            <p class="eyebrow">Before &amp; after</p>
+            <h2 class="section-title">Japanese Magic Straightening</h2>
+            <p>
+              Drag the handle to compare a real client transformation at SL Salon&mdash;smoothing
+              frizz and heavy natural volume into soft, straight movement while keeping hair
+              healthy and light.
+            </p>
+            <div class="ba-meta">
+              <div class="ba-meta-item">
+                <span>Treatment</span>
+                <strong>Japanese Magic Straightening</strong>
+              </div>
+              <div class="ba-meta-item">
+                <span>Standard rate</span>
+                <strong class="tabular">$200</strong>
+              </div>
+            </div>
+            <a
+              href="https://www.vagaro.com/slsalon"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              Book this treatment
+            </a>
+          </div>
+        </div>
+
+        <!-- Curated Client Portfolio Grid -->
+        <div class="portfolio-grid">
+          <figure
+            class="portfolio-card reveal"
+            data-category="color"
+            data-lightbox
+            data-caption="Copper Color & Long Layered Cut — warm dimensional color with soft movement"
+          >
+            <div class="portfolio-img-wrap">
+              <img
+                src="images/clients/copper-layers-back.jpg"
+                alt="Real SL Salon client with copper hair color and soft long layers"
+              />
+            </div>
+            <figcaption class="portfolio-caption">
+              <span class="portfolio-title">Copper &amp; Long Layers</span>
+              <span class="portfolio-tag">Color &amp; cut</span>
+            </figcaption>
+          </figure>
+
+          <figure
+            class="portfolio-card reveal"
+            data-category="color"
+            data-lightbox
+            data-caption="Face-Framing Copper Layers — side profile showing airy movement and shine"
+          >
+            <div class="portfolio-img-wrap">
+              <img
+                src="images/clients/copper-layers-side.jpg"
+                alt="Side profile of real SL Salon client with face-framing copper layers"
+              />
+            </div>
+            <figcaption class="portfolio-caption">
+              <span class="portfolio-title">Face-Framing Copper</span>
+              <span class="portfolio-tag">Color &amp; layers</span>
+            </figcaption>
+          </figure>
+
+          <figure
+            class="portfolio-card reveal"
+            data-category="curls"
+            data-lightbox
+            data-caption="Defined Spiral & Digital Curls — bouncy, glossy texture shaped by Song Lee"
+          >
+            <div class="portfolio-img-wrap">
+              <img
+                src="images/clients/spiral-curls.jpg"
+                alt="Real SL Salon client with defined glossy spiral curls"
+              />
+            </div>
+            <figcaption class="portfolio-caption">
+              <span class="portfolio-title">Defined Spiral Curls</span>
+              <span class="portfolio-tag">Perm &amp; texture</span>
+            </figcaption>
+          </figure>
+
+          <figure
+            class="portfolio-card reveal"
+            data-category="curls"
+            data-lightbox
+            data-caption="Mahogany Curly Bob — rich dimensional color paired with soft curl shaping"
+          >
+            <div class="portfolio-img-wrap">
+              <img
+                src="images/clients/auburn-curly-bob.jpg"
+                alt="Real SL Salon client with deep mahogany curly bob"
+              />
+            </div>
+            <figcaption class="portfolio-caption">
+              <span class="portfolio-title">Mahogany Curly Bob</span>
+              <span class="portfolio-tag">Color &amp; curls</span>
+            </figcaption>
+          </figure>
+
+          <figure
+            class="portfolio-card reveal"
+            data-category="curls"
+            data-lightbox
+            data-caption="Soft Curls & Layered Waves — tailored curl shaping for natural movement"
+          >
+            <div class="portfolio-img-wrap">
+              <img
+                src="images/clients/curls-and-waves.jpg"
+                alt="Two smiling SL Salon clients showing off bouncy curls and layered waves"
+              />
+            </div>
+            <figcaption class="portfolio-caption">
+              <span class="portfolio-title">Bouncy Curls &amp; Waves</span>
+              <span class="portfolio-tag">Curl shaping</span>
+            </figcaption>
+          </figure>
+
+          <figure
+            class="portfolio-card reveal"
+            data-category="studio"
+            data-lightbox
+            data-caption="Song Lee with returning guests inside SL Salon in Round Rock"
+          >
+            <div class="portfolio-img-wrap portfolio-img-top">
+              <img
+                src="images/clients/song-with-clients.jpg"
+                alt="Master stylist Song Lee smiling with two happy clients inside SL Salon"
+              />
+            </div>
+            <figcaption class="portfolio-caption">
+              <span class="portfolio-title">Song Lee &amp; Guests</span>
+              <span class="portfolio-tag">Inside SL Salon</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Visit Summary Bar -->
+  <aside id="visit-bar" class="visit-bar" aria-live="polite" aria-label="Selected Services Summary" aria-hidden="true" inert>
+    <div class="visit-bar-info">
+      <span class="visit-bar-title">Selected services</span>
+      <span id="visit-bar-stats" class="visit-bar-stats tabular"></span>
+    </div>
+    <div class="visit-bar-actions">
+      <button id="visit-clear-btn" type="button" class="visit-clear-btn">Clear</button>
+      <a
+        href="https://www.vagaro.com/slsalon"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-light btn-sm"
+      >
+        Book on Vagaro
+      </a>
+    </div>
+  </aside>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <button id="lightbox-close" type="button" class="lightbox-close" aria-label="Close image preview">
+      Close
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+    <div class="lightbox-content">
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-mark brand-mark-footer" aria-label="SL Salon Home">
+            <img src="images/sl-logo.jpg" alt="" class="footer-logo-img" />
+            <span class="brand-text">
+              <span class="brand-monogram">SL Salon</span>
+              <span class="brand-wordmark">Round Rock, TX</span>
+            </span>
+          </a>
+          <p class="tabular">
+            5808 Marostica Lane, Round Rock, TX 78665<br />
+            (734) 355-6205 &middot; Korean &amp; Japanese hair craft by Song Lee
+          </p>
+        </div>
+
+        <ul class="footer-nav">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="about.html">Song Lee</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="portfolio.html">Portfolio</a></li>
+          <li><a href="visit.html">Visit &amp; hours</a></li>
+          <li>
+            <a href="https://www.vagaro.com/slsalon" target="_blank" rel="noopener noreferrer">
+              Vagaro booking
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 SL Salon &middot; Round Rock, TX</span>
+        <span>Book online at vagaro.com/slsalon</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
