@@ -850,13 +850,19 @@ button {
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 16px 32px;
-  padding: 20px 12px;
+  padding: 20px 16px;
   border-bottom: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease);
 }
 
 .service-row:hover {
   background-color: var(--bg-stone);
+}
+
+.service-row:hover .service-name {
+  color: var(--accent);
 }
 
 .service-name {
@@ -865,6 +871,7 @@ button {
   line-height: 24px;
   color: var(--ink-primary);
   margin-bottom: 4px;
+  transition: color var(--dur-fast) var(--ease);
 }
 
 .service-desc {
@@ -875,8 +882,21 @@ button {
 }
 
 .service-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
   text-align: right;
   min-width: 96px;
+}
+
+.service-arrow {
+  color: var(--ink-muted);
+  transition: color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+
+.service-row:hover .service-arrow {
+  color: var(--accent);
+  transform: translateX(3px);
 }
 
 .service-price {

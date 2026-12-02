@@ -3,6 +3,7 @@
    ========================================================================== */
 
 const VAGARO_URL = 'https://www.vagaro.com/slsalon';
+const VAGARO_SERVICES_URL = 'https://www.vagaro.com/slsalon/services';
 
 const SERVICES_DATA = {
   cuts: [
@@ -239,16 +240,28 @@ function renderServices(category) {
       const priceLabel = item.startingAt ? `$${item.price}+` : `$${item.price}`;
       const priceNote = item.startingAt ? 'Starting rate' : 'Standard rate';
       return `
-        <article class="service-row">
+        <a
+          class="service-row"
+          href="${VAGARO_SERVICES_URL}"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Book ${item.name} (${priceLabel}) on Vagaro"
+        >
           <div>
             <h3 class="service-name">${item.name}</h3>
             <p class="service-desc">${item.desc}</p>
           </div>
           <div class="service-details">
-            <span class="service-price">${priceLabel}</span>
-            <span class="service-duration">${priceNote}</span>
+            <div>
+              <span class="service-price">${priceLabel}</span>
+              <span class="service-duration">${priceNote}</span>
+            </div>
+            <svg class="icon service-arrow" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
           </div>
-        </article>
+        </a>
       `;
     })
     .join('');
