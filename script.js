@@ -48,6 +48,13 @@ const SERVICES_DATA = {
       desc: "Customized children's haircut tailored to fit your child's hair type and style.",
       price: 30,
       startingAt: false
+    },
+    {
+      id: 'shampoo-blowout',
+      name: 'Shampoo & Blowout',
+      desc: 'Refreshing salon shampoo cleanse followed by a smooth, voluminous round-brush blowout finish.',
+      price: 45,
+      startingAt: false
     }
   ],
   perms: [
@@ -106,6 +113,13 @@ const SERVICES_DATA = {
       desc: 'Gentle fringe shaping for an airy sweep that holds its curve day to day.',
       price: 50,
       startingAt: true
+    },
+    {
+      id: 'korean-down-perm',
+      name: 'Korean Down Perm',
+      desc: 'Targeted side-smoothing Korean perm that tames sticking-out sides and back hair for a clean, sleek silhouette.',
+      price: 50,
+      startingAt: false
     }
   ],
   treatments: [
