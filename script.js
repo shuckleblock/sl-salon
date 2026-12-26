@@ -293,18 +293,34 @@ function renderServices(category) {
 
 function initTabs() {
   const tabs = document.querySelectorAll('.tab-btn');
+  if (!tabs.length) return;
+
+  function activateTab(category, updateHash) {
+    let matched = false;
+    tabs.forEach((t) => {
+      const isMatch = t.getAttribute('data-category') === category;
+      if (isMatch) matched = true;
+      t.classList.toggle('active', isMatch);
+      t.setAttribute('aria-selected', String(isMatch));
+    });
+    if (!matched) return;
+    activeCategory = category;
+    renderServices(activeCategory);
+    if (updateHash && window.history && window.history.replaceState) {
+      window.history.replaceState(null, '', `#${category}`);
+    }
+  }
+
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      tabs.forEach((t) => {
-        t.classList.remove('active');
-        t.setAttribute('aria-selected', 'false');
-      });
-      tab.classList.add('active');
-      tab.setAttribute('aria-selected', 'true');
-      activeCategory = tab.getAttribute('data-category');
-      renderServices(activeCategory);
+      activateTab(tab.getAttribute('data-category'), true);
     });
   });
+
+  const initialHash = window.location.hash.replace('#', '').toLowerCase();
+  if (initialHash && SERVICES_DATA[initialHash]) {
+    activateTab(initialHash, false);
+  }
 }
 
 function initLightbox() {
@@ -314,21 +330,29 @@ function initLightbox() {
   const lbClose = document.getElementById('lightbox-close');
   if (!lightbox || !lbImg || !lbCaption) return;
 
+  let lastTrigger = null;
+
   document.querySelectorAll('[data-lightbox]').forEach((el) => {
-    el.addEventListener('click', () => {
+    const trigger = el.querySelector('.portfolio-trigger') || el;
+    trigger.addEventListener('click', () => {
       const img = el.querySelector('img');
       if (!img) return;
+      lastTrigger = trigger;
       lbImg.src = img.src;
       lbImg.alt = img.alt;
       lbCaption.textContent = el.getAttribute('data-caption') || '';
       lightbox.classList.add('open');
       lightbox.setAttribute('aria-hidden', 'false');
+      lbClose?.focus();
     });
   });
 
   function closeLightbox() {
     lightbox.classList.remove('open');
     lightbox.setAttribute('aria-hidden', 'true');
+    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+      lastTrigger.focus();
+    }
   }
 
   lbClose?.addEventListener('click', closeLightbox);
@@ -374,10 +398,13 @@ function initHeaderAndMobile() {
 
 function initScrollReveal() {
   const nodes = document.querySelectorAll('.reveal');
+  if (!nodes.length) return;
   if (!('IntersectionObserver' in window)) {
     nodes.forEach((n) => n.classList.add('in-view'));
     return;
   }
+
+  document.documentElement.classList.add('js-ready');
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -417,26 +444,41 @@ function initGalleryFilters() {
   const cards = document.querySelectorAll('.portfolio-card');
   if (!buttons.length || !cards.length) return;
 
+  const validFilters = new Set(Array.from(buttons, (b) => b.getAttribute('data-filter')));
+
+  function applyFilter(filter, updateHash) {
+    if (!validFilters.has(filter)) return;
+    buttons.forEach((b) => {
+      const active = b.getAttribute('data-filter') === filter;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+
+    cards.forEach((card) => {
+      const cat = card.getAttribute('data-category');
+      if (filter === 'all' || cat === filter) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    if (updateHash && window.history && window.history.replaceState) {
+      const nextUrl = filter === 'all' ? window.location.pathname : `#${filter}`;
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }
+
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const filter = btn.getAttribute('data-filter');
-      buttons.forEach((b) => {
-        b.classList.remove('active');
-        b.setAttribute('aria-pressed', 'false');
-      });
-      btn.classList.add('active');
-      btn.setAttribute('aria-pressed', 'true');
-
-      cards.forEach((card) => {
-        const cat = card.getAttribute('data-category');
-        if (filter === 'all' || cat === filter) {
-          card.classList.remove('hidden');
-        } else {
-          card.classList.add('hidden');
-        }
-      });
+      applyFilter(btn.getAttribute('data-filter'), true);
     });
   });
+
+  const initialHash = window.location.hash.replace('#', '').toLowerCase();
+  if (initialHash && validFilters.has(initialHash)) {
+    applyFilter(initialHash, false);
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {

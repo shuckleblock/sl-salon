@@ -1,4 +1,33 @@
+# SL Salon (Round Rock, TX) — Search & AI Crawler Policy
 User-agent: *
+Allow: /
+
+# Explicitly welcome Search & AI Answer Engine citation bots
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
 Allow: /
 
 Sitemap: https://shuckleblock.github.io/sl-salon/sitemap.xml

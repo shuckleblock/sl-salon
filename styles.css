@@ -107,6 +107,28 @@ button {
   outline-offset: 2px;
 }
 
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 200;
+  padding: 10px 16px;
+  background-color: var(--bg-espresso);
+  color: var(--ink-on-dark);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 500;
+  transition: top var(--dur-fast) var(--ease);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+.studio-address {
+  font-style: normal;
+}
+
 .container {
   width: 100%;
   max-width: var(--max-width);
@@ -1229,9 +1251,17 @@ button {
 }
 
 .portfolio-card {
-  cursor: zoom-in;
   display: flex;
   flex-direction: column;
+}
+
+.portfolio-trigger {
+  display: block;
+  width: 100%;
+  text-align: left;
+  cursor: zoom-in;
+  padding: 0;
+  border-radius: var(--radius-card);
 }
 
 .portfolio-card.hidden {
@@ -1651,17 +1681,159 @@ button {
 }
 
 /* ==========================================================================
-   Restrained Entrance Motion
+   Local Service Area, Map Embed & 404
    ========================================================================== */
-.reveal {
+.service-area-band {
+  padding: 56px 0;
+  border-top: 1px solid var(--line);
+  background-color: var(--bg-canvas);
+}
+
+.service-area-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.service-area-copy .section-title {
+  margin: 12px 0 14px;
+  font-size: clamp(28px, 3vw, 36px);
+}
+
+.service-area-copy p {
+  color: var(--ink-secondary);
+  line-height: 1.65;
+  max-width: 56ch;
+}
+
+.service-area-ko {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+.service-area-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin-top: 8px;
+}
+
+.service-area-tags li,
+.service-area-links a {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  font-size: 13px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background-color: var(--bg-card);
+  color: var(--ink-secondary);
+}
+
+.service-area-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.service-area-links a {
+  color: var(--ink-primary);
+  font-weight: 500;
+  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.service-area-links a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.visit-map-section {
+  padding: 0 0 80px;
+}
+
+.visit-map-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  background-color: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.visit-map-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.visit-map-header h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--ink-primary);
+}
+
+.visit-map-header p {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  margin-top: 2px;
+}
+
+.visit-map-frame {
+  display: block;
+  width: 100%;
+  height: 360px;
+  border: 0;
+}
+
+.not-found-section {
+  padding: 120px 0 96px;
+  text-align: center;
+}
+
+.not-found-section .section-title {
+  margin: 12px auto 16px;
+}
+
+.not-found-section p {
+  color: var(--ink-secondary);
+  max-width: 46ch;
+  margin: 0 auto 28px;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   Restrained Entrance Motion (Progressive Enhancement — No-JS Safe)
+   ========================================================================== */
+html.js-ready .reveal {
   opacity: 0;
   transform: translateY(10px);
   transition: opacity var(--dur-enter) var(--ease), transform var(--dur-enter) var(--ease);
 }
 
-.reveal.in-view {
+html.js-ready .reveal.in-view {
   opacity: 1;
   transform: translateY(0);
+}
+
+@media (max-width: 920px) {
+  .service-area-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1669,7 +1841,7 @@ button {
     scroll-behavior: auto;
   }
 
-  .reveal {
+  html.js-ready .reveal {
     opacity: 1;
     transform: none;
     transition: none;
