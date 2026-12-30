@@ -291,36 +291,193 @@ function renderServices(category) {
     .join('');
 }
 
-function initTabs() {
-  const tabs = document.querySelectorAll('.tab-btn');
-  if (!tabs.length) return;
+function setupCategoryDropdown(dropdownEl, { onSelect, initialValue }) {
+  const trigger = dropdownEl.querySelector('.category-dropdown-trigger');
+  const menu = dropdownEl.querySelector('.category-dropdown-menu');
+  const valueEl = dropdownEl.querySelector('.category-dropdown-value');
+  const countEl = dropdownEl.querySelector('.category-dropdown-count');
+  const options = Array.from(dropdownEl.querySelectorAll('.category-dropdown-option'));
+  if (!trigger || !menu || !options.length) return null;
 
-  function activateTab(category, updateHash) {
-    let matched = false;
-    tabs.forEach((t) => {
-      const isMatch = t.getAttribute('data-category') === category;
-      if (isMatch) matched = true;
-      t.classList.toggle('active', isMatch);
-      t.setAttribute('aria-selected', String(isMatch));
+  let isOpen = false;
+  let focusedIndex = Math.max(
+    0,
+    options.findIndex((o) => o.classList.contains('active'))
+  );
+
+  function setFocused(index) {
+    const wrapped = (index + options.length) % options.length;
+    focusedIndex = wrapped;
+    options.forEach((opt, i) => {
+      opt.classList.toggle('is-focused', i === wrapped);
     });
-    if (!matched) return;
+    const activeOpt = options[wrapped];
+    if (activeOpt && activeOpt.id) {
+      menu.setAttribute('aria-activedescendant', activeOpt.id);
+    }
+  }
+
+  function openMenu() {
+    if (isOpen) return;
+    isOpen = true;
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    const activeIdx = Math.max(
+      0,
+      options.findIndex((o) => o.classList.contains('active'))
+    );
+    setFocused(activeIdx);
+    menu.focus({ preventScroll: true });
+  }
+
+  function closeMenu(restoreFocus) {
+    if (!isOpen) return;
+    isOpen = false;
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    options.forEach((opt) => opt.classList.remove('is-focused'));
+    menu.removeAttribute('aria-activedescendant');
+    if (restoreFocus) {
+      trigger.focus({ preventScroll: true });
+    }
+  }
+
+  function applySelection(value, notify) {
+    const target = options.find((opt) => opt.getAttribute('data-value') === value);
+    if (!target) return false;
+
+    options.forEach((opt) => {
+      const selected = opt === target;
+      opt.classList.toggle('active', selected);
+      opt.setAttribute('aria-selected', String(selected));
+    });
+
+    const labelText = target.querySelector('.category-option-label')?.textContent?.trim() || '';
+    const countText = target.querySelector('.category-option-count')?.textContent?.trim() || '';
+    if (valueEl) valueEl.textContent = labelText;
+    if (countEl) countEl.textContent = countText;
+
+    if (notify && typeof onSelect === 'function') {
+      onSelect(value, { label: labelText, count: countText });
+    }
+    return true;
+  }
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (isOpen) {
+      closeMenu(false);
+    } else {
+      openMenu();
+    }
+  });
+
+  trigger.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openMenu();
+    }
+  });
+
+  options.forEach((opt, idx) => {
+    opt.addEventListener('mouseenter', () => setFocused(idx));
+    opt.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const val = opt.getAttribute('data-value');
+      applySelection(val, true);
+      closeMenu(true);
+    });
+  });
+
+  menu.addEventListener('keydown', (e) => {
+    if (!isOpen) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setFocused(focusedIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setFocused(focusedIndex - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setFocused(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setFocused(options.length - 1);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const opt = options[focusedIndex];
+      if (opt) {
+        applySelection(opt.getAttribute('data-value'), true);
+      }
+      closeMenu(true);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeMenu(true);
+    } else if (e.key === 'Tab') {
+      closeMenu(false);
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (isOpen && !dropdownEl.contains(e.target)) {
+      closeMenu(false);
+    }
+  });
+
+  if (initialValue) {
+    applySelection(initialValue, false);
+  }
+
+  return {
+    setValue: (value) => applySelection(value, false),
+    refreshActiveCount: () => {
+      const activeOpt = options.find((opt) => opt.classList.contains('active'));
+      if (activeOpt && countEl) {
+        const nextCount = activeOpt.querySelector('.category-option-count')?.textContent?.trim();
+        if (nextCount) countEl.textContent = nextCount;
+      }
+    }
+  };
+}
+
+function initTabs() {
+  const dropdownEl = document.getElementById('services-dropdown');
+  const summaryEl = document.getElementById('service-category-summary');
+  const totalServices = Object.values(SERVICES_DATA).reduce((sum, list) => sum + list.length, 0);
+
+  if (!dropdownEl) return;
+
+  function updateSummary(category) {
+    if (!summaryEl) return;
+    const count = (SERVICES_DATA[category] || []).length;
+    summaryEl.textContent = `Showing ${count} of ${totalServices} services`;
+  }
+
+  function activateCategory(category, updateHash) {
+    if (!SERVICES_DATA[category]) return;
     activeCategory = category;
     renderServices(activeCategory);
+    updateSummary(activeCategory);
     if (updateHash && window.history && window.history.replaceState) {
       window.history.replaceState(null, '', `#${category}`);
     }
   }
 
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      activateTab(tab.getAttribute('data-category'), true);
-    });
+  const dropdown = setupCategoryDropdown(dropdownEl, {
+    initialValue: activeCategory,
+    onSelect: (category) => activateCategory(category, true)
   });
 
-  const initialHash = window.location.hash.replace('#', '').toLowerCase();
-  if (initialHash && SERVICES_DATA[initialHash]) {
-    activateTab(initialHash, false);
+  function syncFromHash() {
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    if (hash && SERVICES_DATA[hash]) {
+      dropdown?.setValue(hash);
+      activateCategory(hash, false);
+    }
   }
+
+  syncFromHash();
+  window.addEventListener('hashchange', syncFromHash);
 }
 
 function initLightbox() {
@@ -479,11 +636,12 @@ function initBeforeAfterSlider() {
 }
 
 function initGalleryFilters() {
-  const buttons = document.querySelectorAll('.filter-btn');
+  const dropdownEl = document.getElementById('gallery-dropdown');
   const cards = document.querySelectorAll('.portfolio-card');
-  if (!buttons.length || !cards.length) return;
+  if (!dropdownEl || !cards.length) return;
 
-  const validFilters = new Set(Array.from(buttons, (b) => b.getAttribute('data-filter')));
+  const options = Array.from(dropdownEl.querySelectorAll('.category-dropdown-option'));
+  const validFilters = new Set(options.map((opt) => opt.getAttribute('data-value')));
 
   function cardMatches(card, filter) {
     if (filter === 'all') return true;
@@ -491,9 +649,9 @@ function initGalleryFilters() {
     return cats.includes(filter);
   }
 
-  buttons.forEach((btn) => {
-    const filter = btn.getAttribute('data-filter');
-    const countEl = btn.querySelector('.filter-count');
+  options.forEach((opt) => {
+    const filter = opt.getAttribute('data-value');
+    const countEl = opt.querySelector('.category-option-count');
     if (countEl) {
       let count = 0;
       cards.forEach((card) => {
@@ -505,11 +663,6 @@ function initGalleryFilters() {
 
   function applyFilter(filter, updateHash) {
     if (!validFilters.has(filter)) return;
-    buttons.forEach((b) => {
-      const active = b.getAttribute('data-filter') === filter;
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-pressed', String(active));
-    });
 
     cards.forEach((card) => {
       if (cardMatches(card, filter)) {
@@ -526,16 +679,23 @@ function initGalleryFilters() {
     }
   }
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      applyFilter(btn.getAttribute('data-filter'), true);
-    });
+  const dropdown = setupCategoryDropdown(dropdownEl, {
+    initialValue: 'all',
+    onSelect: (filter) => applyFilter(filter, true)
   });
 
-  const initialHash = window.location.hash.replace('#', '').toLowerCase();
-  if (initialHash && validFilters.has(initialHash)) {
-    applyFilter(initialHash, false);
+  dropdown?.refreshActiveCount();
+
+  function syncFromHash() {
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    if (hash && validFilters.has(hash)) {
+      dropdown?.setValue(hash);
+      applyFilter(hash, false);
+    }
   }
+
+  syncFromHash();
+  window.addEventListener('hashchange', syncFromHash);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

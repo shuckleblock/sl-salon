@@ -818,46 +818,203 @@ button {
   margin-top: 12px;
 }
 
-.services-tabs {
+/* Category Dropdown (Services & Portfolio) */
+.services-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-bottom: 20px;
   border-bottom: 1px solid var(--line);
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
-.tab-btn {
+.services-toolbar-meta {
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.category-dropdown {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+}
+
+.category-dropdown-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.category-dropdown-trigger {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background-color: var(--bg-card);
+  color: var(--ink-primary);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-sm);
+  text-align: left;
+  transition: border-color var(--dur-fast) var(--ease),
+              background-color var(--dur-fast) var(--ease),
+              box-shadow var(--dur-fast) var(--ease);
+}
+
+.category-dropdown-trigger:hover {
+  border-color: var(--accent);
+}
+
+.category-dropdown-trigger[aria-expanded="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+
+.category-dropdown-current {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 16px;
-  font-size: 14px;
+  gap: 10px;
+  min-width: 0;
+}
+
+.category-dropdown-value {
+  font-size: 15px;
   font-weight: 500;
-  color: var(--ink-muted);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  line-height: 22px;
+  color: var(--ink-primary);
   white-space: nowrap;
-  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.tab-btn:hover {
+.category-dropdown-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--accent);
+  background-color: var(--bg-stone);
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.category-dropdown-chevron {
+  color: var(--ink-muted);
+  transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.category-dropdown-trigger:hover .category-dropdown-chevron,
+.category-dropdown-trigger[aria-expanded="true"] .category-dropdown-chevron {
+  color: var(--accent);
+}
+
+.category-dropdown-trigger[aria-expanded="true"] .category-dropdown-chevron {
+  transform: rotate(180deg);
+}
+
+.category-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  list-style: none;
+  padding: 6px;
+  margin: 0;
+  background-color: var(--bg-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-float);
+  animation: dropdownReveal var(--dur-fast) var(--ease);
+}
+
+.category-dropdown-menu[hidden] {
+  display: none;
+}
+
+@keyframes dropdownReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.category-dropdown-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-badge);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.category-dropdown-option:hover,
+.category-dropdown-option.is-focused {
+  background-color: var(--bg-stone);
   color: var(--ink-primary);
 }
 
-.tab-btn.active {
+.category-dropdown-option.active {
+  background-color: var(--accent-tint);
   color: var(--ink-primary);
-  border-bottom-color: var(--accent);
+  font-weight: 500;
 }
 
-.tab-count {
+.category-option-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.category-option-check {
+  width: 15px;
+  height: 15px;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.category-dropdown-option.active .category-option-check {
+  opacity: 1;
+}
+
+.category-option-count {
   font-size: 12px;
   font-weight: 400;
   color: var(--ink-muted);
+  flex-shrink: 0;
 }
 
-.tab-btn.active .tab-count {
+.category-dropdown-option.active .category-option-count {
   color: var(--accent);
+  font-weight: 500;
 }
 
 .service-list {
@@ -1064,49 +1221,8 @@ button {
   margin-top: 12px;
 }
 
-.gallery-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.filter-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  padding: 0 14px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-secondary);
-  border: 1px solid transparent;
-  border-radius: var(--radius-control);
-  transition: background-color var(--dur-fast) var(--ease),
-              border-color var(--dur-fast) var(--ease),
-              color var(--dur-fast) var(--ease);
-}
-
-.filter-btn:hover {
-  color: var(--ink-primary);
-  background-color: var(--bg-raised);
-}
-
-.filter-btn.active {
-  color: var(--ink-primary);
-  border-color: var(--line-strong);
-  background-color: var(--bg-card);
-  box-shadow: var(--shadow-sm);
-}
-
-.filter-count {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--ink-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.filter-btn.active .filter-count {
-  color: var(--accent);
+.gallery-filter-dropdown {
+  max-width: 280px;
 }
 
 /* Before / After Feature Card */
@@ -1954,6 +2070,7 @@ html.js-ready .reveal.in-view {
 
   * {
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
 
@@ -2016,6 +2133,16 @@ html.js-ready .reveal.in-view {
   .hero-meta {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+
+  .services-toolbar {
+    padding-bottom: 16px;
+    gap: 10px;
+  }
+
+  .category-dropdown,
+  .gallery-filter-dropdown {
+    max-width: 100%;
   }
 
   .service-row {

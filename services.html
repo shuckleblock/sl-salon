@@ -245,52 +245,119 @@
           </a>
         </div>
 
-        <div class="services-tabs" role="tablist" aria-label="Service Categories">
-          <button
-            type="button"
-            class="tab-btn active"
-            role="tab"
-            aria-selected="true"
-            data-category="cuts"
-          >
-            Haircuts &amp; styling <span class="tab-count tabular">7</span>
-          </button>
-          <button
-            type="button"
-            class="tab-btn"
-            role="tab"
-            aria-selected="false"
-            data-category="perms"
-          >
-            Perms &amp; straightening <span class="tab-count tabular">9</span>
-          </button>
-          <button
-            type="button"
-            class="tab-btn"
-            role="tab"
-            aria-selected="false"
-            data-category="treatments"
-          >
-            Keratin &amp; treatments <span class="tab-count tabular">2</span>
-          </button>
-          <button
-            type="button"
-            class="tab-btn"
-            role="tab"
-            aria-selected="false"
-            data-category="color"
-          >
-            Hair color <span class="tab-count tabular">11</span>
-          </button>
-          <button
-            type="button"
-            class="tab-btn"
-            role="tab"
-            aria-selected="false"
-            data-category="highlights"
-          >
-            Highlights <span class="tab-count tabular">3</span>
-          </button>
+        <div class="services-toolbar">
+          <div class="category-dropdown" id="services-dropdown">
+            <span class="category-dropdown-label" id="service-category-label">Category</span>
+            <button
+              type="button"
+              class="category-dropdown-trigger"
+              id="service-category-trigger"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-labelledby="service-category-label service-category-value"
+              aria-controls="service-category-menu"
+            >
+              <span class="category-dropdown-current">
+                <span class="category-dropdown-value" id="service-category-value">Haircuts &amp; styling</span>
+                <span class="category-dropdown-count tabular" id="service-category-count">7</span>
+              </span>
+              <svg class="icon category-dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <ul
+              class="category-dropdown-menu"
+              id="service-category-menu"
+              role="listbox"
+              aria-labelledby="service-category-label"
+              tabindex="-1"
+              hidden
+            >
+              <li
+                class="category-dropdown-option active"
+                role="option"
+                id="service-opt-cuts"
+                aria-selected="true"
+                data-value="cuts"
+                data-category="cuts"
+              >
+                <span class="category-option-main">
+                  <svg class="icon category-option-check" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span class="category-option-label">Haircuts &amp; styling</span>
+                </span>
+                <span class="category-option-count tabular">7</span>
+              </li>
+              <li
+                class="category-dropdown-option"
+                role="option"
+                id="service-opt-perms"
+                aria-selected="false"
+                data-value="perms"
+                data-category="perms"
+              >
+                <span class="category-option-main">
+                  <svg class="icon category-option-check" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span class="category-option-label">Perms &amp; straightening</span>
+                </span>
+                <span class="category-option-count tabular">9</span>
+              </li>
+              <li
+                class="category-dropdown-option"
+                role="option"
+                id="service-opt-treatments"
+                aria-selected="false"
+                data-value="treatments"
+                data-category="treatments"
+              >
+                <span class="category-option-main">
+                  <svg class="icon category-option-check" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span class="category-option-label">Keratin &amp; treatments</span>
+                </span>
+                <span class="category-option-count tabular">2</span>
+              </li>
+              <li
+                class="category-dropdown-option"
+                role="option"
+                id="service-opt-color"
+                aria-selected="false"
+                data-value="color"
+                data-category="color"
+              >
+                <span class="category-option-main">
+                  <svg class="icon category-option-check" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span class="category-option-label">Hair color</span>
+                </span>
+                <span class="category-option-count tabular">11</span>
+              </li>
+              <li
+                class="category-dropdown-option"
+                role="option"
+                id="service-opt-highlights"
+                aria-selected="false"
+                data-value="highlights"
+                data-category="highlights"
+              >
+                <span class="category-option-main">
+                  <svg class="icon category-option-check" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span class="category-option-label">Highlights</span>
+                </span>
+                <span class="category-option-count tabular">3</span>
+              </li>
+            </ul>
+          </div>
+          <p class="services-toolbar-meta tabular" id="service-category-summary">
+            Showing 7 of 32 services
+          </p>
         </div>
 
         <!-- Pre-rendered static service list for instant indexing & zero layout shift -->
