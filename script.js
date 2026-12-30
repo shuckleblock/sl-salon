@@ -327,20 +327,50 @@ function initLightbox() {
   const lightbox = document.getElementById('lightbox');
   const lbImg = document.getElementById('lightbox-img');
   const lbCaption = document.getElementById('lightbox-caption');
+  const lbCounter = document.getElementById('lightbox-counter');
   const lbClose = document.getElementById('lightbox-close');
+  const lbPrev = document.getElementById('lightbox-prev');
+  const lbNext = document.getElementById('lightbox-next');
   if (!lightbox || !lbImg || !lbCaption) return;
 
+  const allItems = Array.from(document.querySelectorAll('[data-lightbox]'));
+  let visibleItems = allItems;
+  let currentIndex = 0;
   let lastTrigger = null;
 
-  document.querySelectorAll('[data-lightbox]').forEach((el) => {
+  function getVisibleItems() {
+    return allItems.filter((el) => !el.classList.contains('hidden'));
+  }
+
+  function showAt(index) {
+    if (!visibleItems.length) return;
+    currentIndex = (index + visibleItems.length) % visibleItems.length;
+    const el = visibleItems[currentIndex];
+    const img = el.querySelector('img');
+    if (!img) return;
+    lbImg.src = img.src;
+    lbImg.alt = img.alt;
+    if (img.naturalWidth && img.naturalHeight) {
+      lbImg.width = img.naturalWidth;
+      lbImg.height = img.naturalHeight;
+    }
+    lbCaption.textContent = el.getAttribute('data-caption') || '';
+    if (lbCounter) {
+      lbCounter.textContent = `${currentIndex + 1} / ${visibleItems.length}`;
+    }
+    const multi = visibleItems.length > 1;
+    if (lbPrev) lbPrev.hidden = !multi;
+    if (lbNext) lbNext.hidden = !multi;
+  }
+
+  allItems.forEach((el) => {
     const trigger = el.querySelector('.portfolio-trigger') || el;
     trigger.addEventListener('click', () => {
-      const img = el.querySelector('img');
-      if (!img) return;
+      visibleItems = getVisibleItems();
+      const idx = visibleItems.indexOf(el);
+      if (idx === -1) return;
       lastTrigger = trigger;
-      lbImg.src = img.src;
-      lbImg.alt = img.alt;
-      lbCaption.textContent = el.getAttribute('data-caption') || '';
+      showAt(idx);
       lightbox.classList.add('open');
       lightbox.setAttribute('aria-hidden', 'false');
       lbClose?.focus();
@@ -356,12 +386,21 @@ function initLightbox() {
   }
 
   lbClose?.addEventListener('click', closeLightbox);
+  lbPrev?.addEventListener('click', () => showAt(currentIndex - 1));
+  lbNext?.addEventListener('click', () => showAt(currentIndex + 1));
   lightbox.addEventListener('click', (e) => {
     if (e.target === lightbox) closeLightbox();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') {
       closeLightbox();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      showAt(currentIndex - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      showAt(currentIndex + 1);
     }
   });
 }
@@ -446,6 +485,24 @@ function initGalleryFilters() {
 
   const validFilters = new Set(Array.from(buttons, (b) => b.getAttribute('data-filter')));
 
+  function cardMatches(card, filter) {
+    if (filter === 'all') return true;
+    const cats = (card.getAttribute('data-category') || '').trim().split(/\s+/);
+    return cats.includes(filter);
+  }
+
+  buttons.forEach((btn) => {
+    const filter = btn.getAttribute('data-filter');
+    const countEl = btn.querySelector('.filter-count');
+    if (countEl) {
+      let count = 0;
+      cards.forEach((card) => {
+        if (cardMatches(card, filter)) count += 1;
+      });
+      countEl.textContent = String(count);
+    }
+  });
+
   function applyFilter(filter, updateHash) {
     if (!validFilters.has(filter)) return;
     buttons.forEach((b) => {
@@ -455,9 +512,9 @@ function initGalleryFilters() {
     });
 
     cards.forEach((card) => {
-      const cat = card.getAttribute('data-category');
-      if (filter === 'all' || cat === filter) {
+      if (cardMatches(card, filter)) {
         card.classList.remove('hidden');
+        card.classList.add('in-view');
       } else {
         card.classList.add('hidden');
       }
