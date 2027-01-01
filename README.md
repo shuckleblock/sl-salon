@@ -3,10 +3,10 @@
 An artisanal, quiet-luxury website for **SL Salon** by Master Stylist **Song Lee**, located in Round Rock, Texas.
 
 ## Features
-- **Complete 32-Service Vagaro Menu** organized into 5 deep-linkable tabs (`#cuts`, `#perms`, `#treatments`, `#color`, `#highlights`) with pre-rendered HTML for instant indexing.
+- **Complete 32-Service Menu** organized into 5 deep-linkable tabs (`#cuts`, `#perms`, `#treatments`, `#color`, `#highlights`) with pre-rendered HTML for instant indexing.
 - **Interactive Before & After Transformation Slider** highlighting real Japanese Magic Straightening results.
 - **Accessible Client Portfolio** with filterable URL hashes (`#color`, `#curls`, `#studio`) and keyboard-accessible lightbox viewing.
-- **Direct Vagaro Booking Integration** linking straight to [vagaro.com/slsalon](https://www.vagaro.com/slsalon).
+- **On-Site Square Appointments Booking** embedded directly in `book.html`, synced with Song Lee's Square Appointments app and in-person Square POS checkout.
 - **2026 Local SEO & AEO Architecture**: Entity-connected JSON-LD (`HairSalon`, `Person`, `ProfilePage`, `OfferCatalog`, `ImageGallery`, `ContactPage`, `BreadcrumbList`), 1200×630 Open Graph share card, bilingual English/Korean local copy, Google Maps directions embed, `robots.txt`, `sitemap.xml`, and branded `404.html`.
 
 ## Local Preview

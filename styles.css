@@ -1679,6 +1679,80 @@ button {
 }
 
 /* ==========================================================================
+   On-Site Booking Page (Square Appointments Embed)
+   ========================================================================== */
+.book-section {
+  padding-bottom: 96px;
+}
+
+.book-header {
+  max-width: 720px;
+  margin-bottom: 40px;
+}
+
+.book-lead {
+  color: var(--ink-secondary);
+  font-size: 16px;
+  line-height: 26px;
+  margin-top: 16px;
+}
+
+.book-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.book-widget-shell {
+  background-color: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
+  padding: 28px;
+  min-height: 520px;
+}
+
+.square-widget-frame {
+  width: 100%;
+  min-height: 560px;
+}
+
+.book-fallback-card {
+  max-width: 520px;
+  padding: 12px 4px;
+}
+
+.book-fallback-card p {
+  color: var(--ink-secondary);
+  font-size: 15px;
+  line-height: 24px;
+  margin-bottom: 24px;
+}
+
+.book-fallback-card p a {
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.book-sidebar-title {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.5vw, 30px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  margin: 10px 0 20px;
+}
+
+.book-sidebar-details {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+/* ==========================================================================
    Footer
    ========================================================================== */
 .site-footer {
@@ -2106,7 +2180,8 @@ html.js-ready .reveal.in-view {
   .hero-grid,
   .philosophy-grid,
   .ba-feature,
-  .visit-grid {
+  .visit-grid,
+  .book-layout {
     grid-template-columns: 1fr;
     gap: 32px;
   }

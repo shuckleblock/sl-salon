@@ -2,8 +2,14 @@
    SL Salon (Round Rock, TX) — Complete Vagaro Service Menu & Interactions
    ========================================================================== */
 
-const VAGARO_URL = 'https://www.vagaro.com/slsalon';
-const VAGARO_SERVICES_URL = 'https://www.vagaro.com/slsalon/services';
+const BOOKING_URL = 'book.html';
+
+/* Square Appointments config */
+const SQUARE_CONFIG = {
+  widgetScriptUrl: 'https://square.site/appointments/buyer/widget/afz09nqvbrr6gu/LFPT19E920Q14.js',
+  // Optional Square eGift Card URL (unhides the gift card link on book.html when set):
+  giftCardUrl: ''
+};
 
 const SERVICES_DATA = {
   cuts: [
@@ -266,10 +272,8 @@ function renderServices(category) {
         <a
           class="service-row"
           data-category="${category}"
-          href="${VAGARO_SERVICES_URL}"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Book ${item.name} (${priceLabel}) on Vagaro"
+          href="${BOOKING_URL}"
+          aria-label="Book ${item.name} (${priceLabel}) online"
         >
           <div>
             <h3 class="service-name">${item.name}</h3>
@@ -698,6 +702,17 @@ function initGalleryFilters() {
   window.addEventListener('hashchange', syncFromHash);
 }
 
+function initSquareBooking() {
+  const giftRow = document.getElementById('book-gift-row');
+  const giftLink = document.getElementById('book-gift-link');
+
+  if (giftRow && giftLink && SQUARE_CONFIG.giftCardUrl) {
+    giftLink.href = SQUARE_CONFIG.giftCardUrl;
+    giftLink.textContent = 'Purchase an eGift Card';
+    giftRow.hidden = false;
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   initHeaderAndMobile();
   initTabs();
@@ -706,4 +721,5 @@ document.addEventListener('DOMContentLoaded', () => {
   initGalleryFilters();
   initLightbox();
   initScrollReveal();
+  initSquareBooking();
 });
