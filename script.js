@@ -1075,14 +1075,27 @@ function initSquareBooking() {
     return `${map.year}-${map.month}-${map.day}`;
   }
 
+  const WEEK_DAYS = 7;
+
+  function addCalendarDays(dateKey, deltaDays) {
+    const [y, m, d] = dateKey.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+    const yy = dt.getUTCFullYear();
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getUTCDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+  }
+
   function formatWeekday(iso) {
     return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(new Date(iso));
   }
 
-  function formatShortDate(iso) {
-    return new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(
-      new Date(iso)
-    );
+  function formatMonthShort(iso) {
+    return new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short' }).format(new Date(iso));
+  }
+
+  function formatDayNumber(iso) {
+    return new Intl.DateTimeFormat('en-US', { timeZone: tz, day: 'numeric' }).format(new Date(iso));
   }
 
   function formatFullDateTime(iso) {
@@ -1156,7 +1169,7 @@ function initSquareBooking() {
     const slots = groupedSlots.get(dateKey) || [];
     if (!slots.length) {
       timeGridEl.innerHTML =
-        '<p class="book-empty-text">No open times on this date. Try another day or click Later.</p>';
+        '<p class="book-empty-text">No open times on this date. Try another day or click Next week.</p>';
       return;
     }
 
@@ -1190,12 +1203,13 @@ function initSquareBooking() {
     dateStripEl.innerHTML = '';
     timeGridEl.innerHTML = '<p class="book-loading-text">Checking Song&rsquo;s live openings&hellip;</p>';
 
-    const startTarget = new Date(Date.now() + rangeOffsetDays * 24 * 60 * 60 * 1000);
-    const dateParam = formatDateKey(startTarget.toISOString());
+    const todayKey = formatDateKey(new Date().toISOString());
+    const startDateKey = addCalendarDays(todayKey, rangeOffsetDays);
+    const endExclusiveKey = addCalendarDays(startDateKey, WEEK_DAYS);
 
     try {
       const res = await fetch(
-        `${apiBase}/api/availability?variationId=${encodeURIComponent(selectedService.variationId)}&date=${encodeURIComponent(dateParam)}&days=14`
+        `${apiBase}/api/availability?variationId=${encodeURIComponent(selectedService.variationId)}&date=${encodeURIComponent(startDateKey)}&days=${WEEK_DAYS + 1}`
       );
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not load availability.');
@@ -1203,6 +1217,7 @@ function initSquareBooking() {
       groupedSlots = new Map();
       for (const slot of data.slots || []) {
         const key = formatDateKey(slot.startAt);
+        if (key < startDateKey || key >= endExclusiveKey) continue;
         if (!groupedSlots.has(key)) groupedSlots.set(key, []);
         groupedSlots.get(key).push(slot);
       }
@@ -1211,9 +1226,14 @@ function initSquareBooking() {
       if (!dateKeys.length) {
         dateStripEl.innerHTML = '';
         timeGridEl.innerHTML =
-          '<p class="book-empty-text">No openings in this 2-week window. Click <strong>Later &rarr;</strong> to check upcoming weeks, or call/text (734) 355-6205.</p>';
+          '<p class="book-empty-text">No openings this week. Click <strong>Next week &rarr;</strong> to check upcoming weeks, or call/text (734) 355-6205.</p>';
         return;
       }
+
+      const desktopCols = Math.min(Math.max(dateKeys.length, 6), 7);
+      const mobileCols = Math.min(Math.max(dateKeys.length, 4), 7);
+      dateStripEl.style.setProperty('--week-cols', String(desktopCols));
+      dateStripEl.style.setProperty('--week-cols-mobile', String(mobileCols));
 
       dateStripEl.innerHTML = dateKeys
         .map((key) => {
@@ -1221,7 +1241,7 @@ function initSquareBooking() {
           return `
             <button type="button" role="option" class="book-date-pill" data-date-key="${key}" aria-selected="false">
               <span class="book-date-weekday">${formatWeekday(sampleIso)}</span>
-              <span class="book-date-day tabular">${formatShortDate(sampleIso)}</span>
+              <span class="book-date-day tabular"><span class="book-date-month">${formatMonthShort(sampleIso)}</span> <span class="book-date-num">${formatDayNumber(sampleIso)}</span></span>
             </button>
           `;
         })
@@ -1288,12 +1308,12 @@ function initSquareBooking() {
   });
 
   prevRangeBtn?.addEventListener('click', () => {
-    rangeOffsetDays = Math.max(0, rangeOffsetDays - 14);
+    rangeOffsetDays = Math.max(0, rangeOffsetDays - WEEK_DAYS);
     loadAvailability();
   });
 
   nextRangeBtn?.addEventListener('click', () => {
-    rangeOffsetDays += 14;
+    rangeOffsetDays += WEEK_DAYS;
     loadAvailability();
   });
 

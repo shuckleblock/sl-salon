@@ -3180,9 +3180,9 @@ html.js-ready .reveal.in-view {
 }
 
 .book-date-strip {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(var(--week-cols, 6), minmax(0, 1fr));
   gap: 8px;
-  overflow-x: auto;
   padding-bottom: 12px;
   margin-bottom: 20px;
   border-bottom: 1px solid var(--line);
@@ -3192,13 +3192,14 @@ html.js-ready .reveal.in-view {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 78px;
-  padding: 10px 12px;
+  justify-content: center;
+  min-width: 0;
+  width: 100%;
+  padding: 10px 8px;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   background-color: transparent;
   cursor: pointer;
-  flex-shrink: 0;
   transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
     color var(--dur-fast) var(--ease);
 }
@@ -3224,6 +3225,7 @@ html.js-ready .reveal.in-view {
   font-size: 15px;
   font-weight: 600;
   margin-top: 2px;
+  white-space: nowrap;
 }
 
 .book-time-grid {
@@ -3356,6 +3358,40 @@ html.js-ready .reveal.in-view {
 }
 
 @media (max-width: 640px) {
+  .book-date-strip {
+    grid-template-columns: repeat(var(--week-cols-mobile, 6), minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .book-date-pill {
+    padding: 8px 2px;
+  }
+
+  .book-date-weekday {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .book-date-day {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 1px;
+    margin-top: 2px;
+    line-height: 1.15;
+  }
+
+  .book-date-num {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .book-date-month {
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.72;
+  }
+
   .booking-form-row {
     grid-template-columns: 1fr;
   }
