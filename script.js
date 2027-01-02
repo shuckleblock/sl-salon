@@ -734,6 +734,7 @@ function initLightbox() {
       showAt(idx);
       lightbox.classList.add('open');
       lightbox.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('lightbox-open');
       lbClose?.focus();
     });
   });
@@ -741,6 +742,7 @@ function initLightbox() {
   function closeLightbox() {
     lightbox.classList.remove('open');
     lightbox.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lightbox-open');
     if (lastTrigger && typeof lastTrigger.focus === 'function') {
       lastTrigger.focus();
     }
@@ -752,6 +754,36 @@ function initLightbox() {
   lightbox.addEventListener('click', (e) => {
     if (e.target === lightbox) closeLightbox();
   });
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  lightbox.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!lightbox.classList.contains('open') || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+
+  lightbox.addEventListener(
+    'touchend',
+    (e) => {
+      if (!lightbox.classList.contains('open') || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) {
+          showAt(currentIndex + 1);
+        } else {
+          showAt(currentIndex - 1);
+        }
+      }
+    },
+    { passive: true }
+  );
+
   document.addEventListener('keydown', (e) => {
     if (!lightbox.classList.contains('open')) return;
     if (e.key === 'Escape') {
@@ -783,17 +815,47 @@ function initHeaderAndMobile() {
     { passive: true }
   );
 
+  function setDrawerOpen(open, { restoreFocus = false } = {}) {
+    if (!drawer || !toggle) return;
+    drawer.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('nav-open', open);
+    if (!open && restoreFocus) {
+      toggle.focus();
+    }
+  }
+
   toggle?.addEventListener('click', () => {
-    const isOpen = drawer?.classList.toggle('open');
-    toggle.setAttribute('aria-expanded', String(Boolean(isOpen)));
+    const isOpen = !drawer?.classList.contains('open');
+    setDrawerOpen(Boolean(isOpen));
   });
 
   drawer?.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', () => {
-      drawer.classList.remove('open');
-      toggle?.setAttribute('aria-expanded', 'false');
+      setDrawerOpen(false);
     });
   });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer?.classList.contains('open')) {
+      e.preventDefault();
+      setDrawerOpen(false, { restoreFocus: true });
+    }
+  });
+
+  if (window.matchMedia) {
+    const desktopMq = window.matchMedia('(min-width: 921px)');
+    const handleDesktopChange = (e) => {
+      if (e.matches && drawer?.classList.contains('open')) {
+        setDrawerOpen(false);
+      }
+    };
+    if (typeof desktopMq.addEventListener === 'function') {
+      desktopMq.addEventListener('change', handleDesktopChange);
+    } else if (typeof desktopMq.addListener === 'function') {
+      desktopMq.addListener(handleDesktopChange);
+    }
+  }
 }
 
 function initScrollReveal() {
@@ -1327,16 +1389,36 @@ function initSquareBooking() {
     const phone = bookingForm.phone.value.trim();
     const note = bookingForm.note.value.trim();
 
-    if (!firstName || !lastName) {
-      showError('Please enter your first and last name.');
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function reportFieldError(fieldEl, message) {
+      showError(message);
+      if (errorEl) {
+        errorEl.scrollIntoView({
+          behavior: prefersReduced ? 'auto' : 'smooth',
+          block: 'nearest'
+        });
+      }
+      if (fieldEl && typeof fieldEl.focus === 'function') {
+        fieldEl.focus({ preventScroll: true });
+      }
+    }
+
+    if (!firstName) {
+      reportFieldError(bookingForm.firstName, 'Please enter your first and last name.');
+      return;
+    }
+    if (!lastName) {
+      reportFieldError(bookingForm.lastName, 'Please enter your first and last name.');
       return;
     }
     if (!email || !email.includes('@')) {
-      showError('Please enter a valid email address for your confirmation.');
+      reportFieldError(bookingForm.email, 'Please enter a valid email address for your confirmation.');
       return;
     }
     if (phone.replace(/\D/g, '').length < 10) {
-      showError('Please enter a 10-digit mobile phone number.');
+      reportFieldError(bookingForm.phone, 'Please enter a 10-digit mobile phone number.');
       return;
     }
 
