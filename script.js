@@ -12,11 +12,11 @@ const SQUARE_CONFIG = {
   // Paste each category's script src URL here to automatically enable the filter tabs on book.html:
   categoryWidgets: {
     all: 'https://square.site/appointments/buyer/widget/afz09nqvbrr6gu/LFPT19E920Q14.js',
-    cuts: '',
-    perms: '',
-    treatments: '',
-    color: '',
-    highlights: ''
+    cuts: 'https://app.squareup.com/appointments/buyer/widget/03wl86neec2a54/LFPT19E920Q14.js',
+    perms: 'https://app.squareup.com/appointments/buyer/widget/bhhn6n9ahf9una/LFPT19E920Q14.js',
+    treatments: 'https://app.squareup.com/appointments/buyer/widget/bel3jpvnzp9rjz/LFPT19E920Q14.js',
+    color: 'https://app.squareup.com/appointments/buyer/widget/a7mxqbc0pumzpy/LFPT19E920Q14.js',
+    highlights: 'https://app.squareup.com/appointments/buyer/widget/7lafuegx16bvmr/LFPT19E920Q14.js'
   },
   // Optional single-service Advanced Widgets (keyed by service id from SERVICES_DATA)
   // Adding a service here skips Step 1 of Square checkout and jumps straight to date & time:
