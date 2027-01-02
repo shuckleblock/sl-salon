@@ -6,7 +6,21 @@ const BOOKING_URL = 'book.html';
 
 /* Square Appointments config */
 const SQUARE_CONFIG = {
+  // Default "All services" widget URL
   widgetScriptUrl: 'https://square.site/appointments/buyer/widget/afz09nqvbrr6gu/LFPT19E920Q14.js',
+  // Category-filtered Advanced Widgets from Square Dashboard → Appointments → Online Booking → Advanced widget
+  // Paste each category's script src URL here to automatically enable the filter tabs on book.html:
+  categoryWidgets: {
+    all: 'https://square.site/appointments/buyer/widget/afz09nqvbrr6gu/LFPT19E920Q14.js',
+    cuts: '',
+    perms: '',
+    treatments: '',
+    color: '',
+    highlights: ''
+  },
+  // Optional single-service Advanced Widgets (keyed by service id from SERVICES_DATA)
+  // Adding a service here skips Step 1 of Square checkout and jumps straight to date & time:
+  serviceWidgets: {},
   // Optional Square eGift Card URL (unhides the gift card link on book.html when set):
   giftCardUrl: ''
 };
@@ -272,7 +286,7 @@ function renderServices(category) {
         <a
           class="service-row"
           data-category="${category}"
-          href="${BOOKING_URL}"
+          href="${BOOKING_URL}?service=${encodeURIComponent(item.id)}#${category}"
           aria-label="Book ${item.name} (${priceLabel}) online"
         >
           <div>
@@ -702,6 +716,15 @@ function initGalleryFilters() {
   window.addEventListener('hashchange', syncFromHash);
 }
 
+function findServiceById(serviceId) {
+  if (!serviceId) return null;
+  for (const [category, items] of Object.entries(SERVICES_DATA)) {
+    const match = items.find((item) => item.id === serviceId);
+    if (match) return { ...match, category };
+  }
+  return null;
+}
+
 function initSquareBooking() {
   const giftRow = document.getElementById('book-gift-row');
   const giftLink = document.getElementById('book-gift-link');
@@ -710,6 +733,102 @@ function initSquareBooking() {
     giftLink.href = SQUARE_CONFIG.giftCardUrl;
     giftLink.textContent = 'Purchase an eGift Card';
     giftRow.hidden = false;
+  }
+
+  const widgetContainer = document.getElementById('square-booking-widget');
+  const filterBar = document.getElementById('book-filter-bar');
+  const bannerEl = document.getElementById('selected-service-banner');
+  const bannerName = document.getElementById('selected-service-name');
+  const bannerPrice = document.getElementById('selected-service-price');
+  const bannerClear = document.getElementById('selected-service-clear');
+
+  if (!widgetContainer) return;
+
+  const defaultUrl = (SQUARE_CONFIG.categoryWidgets?.all || SQUARE_CONFIG.widgetScriptUrl || '').trim();
+  let mountedUrl = defaultUrl;
+
+  function mountWidgetUrl(url) {
+    const targetUrl = (url || '').trim() || defaultUrl;
+    if (!targetUrl || targetUrl === mountedUrl) return;
+    mountedUrl = targetUrl;
+    widgetContainer.innerHTML = '';
+    const script = document.createElement('script');
+    script.src = targetUrl;
+    script.async = true;
+    widgetContainer.appendChild(script);
+  }
+
+  // Check if any category-specific Advanced Widgets have been configured
+  const categoryWidgets = SQUARE_CONFIG.categoryWidgets || {};
+  const configuredCategories = Object.entries(categoryWidgets).filter(
+    ([key, val]) => key !== 'all' && typeof val === 'string' && val.trim().length > 0
+  );
+
+  const tabs = filterBar ? Array.from(filterBar.querySelectorAll('.book-filter-tab')) : [];
+  if (filterBar && configuredCategories.length > 0) {
+    filterBar.hidden = false;
+    tabs.forEach((tab) => {
+      const cat = tab.getAttribute('data-category');
+      if (cat !== 'all' && !(categoryWidgets[cat] || '').trim()) {
+        tab.hidden = true;
+      }
+    });
+  }
+
+  function selectCategory(category, { updateHash = false, serviceOverrideUrl = '' } = {}) {
+    const validCat = categoryWidgets[category] && categoryWidgets[category].trim() ? category : 'all';
+    tabs.forEach((tab) => {
+      const isActive = tab.getAttribute('data-category') === validCat;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', String(isActive));
+    });
+
+    const targetUrl = serviceOverrideUrl || (categoryWidgets[validCat] || '').trim() || defaultUrl;
+    mountWidgetUrl(targetUrl);
+
+    if (updateHash && window.history && window.history.replaceState) {
+      const nextUrl = validCat === 'all' ? window.location.pathname : `${window.location.pathname}#${validCat}`;
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const cat = tab.getAttribute('data-category') || 'all';
+      if (bannerEl) bannerEl.hidden = true;
+      selectCategory(cat, { updateHash: true });
+    });
+  });
+
+  // Handle ?service=<id> and #<category> deep links from services.html / portfolio.html
+  const params = new URLSearchParams(window.location.search);
+  const serviceId = (params.get('service') || '').trim().toLowerCase();
+  const hashCategory = window.location.hash.replace('#', '').trim().toLowerCase();
+  const selectedService = findServiceById(serviceId);
+
+  if (selectedService && bannerEl && bannerName && bannerPrice) {
+    bannerName.textContent = selectedService.name;
+    bannerPrice.textContent = selectedService.startingAt
+      ? `$${selectedService.price}+ starting rate`
+      : `$${selectedService.price}`;
+    bannerEl.hidden = false;
+  }
+
+  if (bannerClear && bannerEl) {
+    bannerClear.addEventListener('click', () => {
+      bannerEl.hidden = true;
+      selectCategory('all', { updateHash: true });
+    });
+  }
+
+  const serviceWidgetUrl =
+    selectedService && SQUARE_CONFIG.serviceWidgets
+      ? (SQUARE_CONFIG.serviceWidgets[selectedService.id] || '').trim()
+      : '';
+
+  const initialCategory = selectedService?.category || hashCategory || 'all';
+  if (serviceWidgetUrl || (initialCategory !== 'all' && (categoryWidgets[initialCategory] || '').trim())) {
+    selectCategory(initialCategory, { updateHash: false, serviceOverrideUrl: serviceWidgetUrl });
   }
 }
 

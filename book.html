@@ -150,6 +150,49 @@
         <div class="book-layout">
           <!-- Square Appointments Embed Container -->
           <div class="book-widget-shell" id="square-booking-mount">
+            <div id="selected-service-banner" class="selected-service-banner" hidden>
+              <div class="selected-service-copy">
+                <span class="selected-service-label">Selected from menu</span>
+                <strong id="selected-service-name" class="selected-service-name"></strong>
+                <span id="selected-service-price" class="selected-service-price tabular"></span>
+              </div>
+              <button
+                id="selected-service-clear"
+                type="button"
+                class="selected-service-clear"
+                aria-label="Clear selected service"
+              >
+                Clear
+              </button>
+            </div>
+
+            <div
+              id="book-filter-bar"
+              class="book-filter-bar"
+              role="tablist"
+              aria-label="Filter booking by service type"
+              hidden
+            >
+              <button type="button" role="tab" class="book-filter-tab active" data-category="all" aria-selected="true">
+                All services
+              </button>
+              <button type="button" role="tab" class="book-filter-tab" data-category="cuts" aria-selected="false">
+                Cuts &amp; styling
+              </button>
+              <button type="button" role="tab" class="book-filter-tab" data-category="perms" aria-selected="false">
+                Perms &amp; straightening
+              </button>
+              <button type="button" role="tab" class="book-filter-tab" data-category="treatments" aria-selected="false">
+                Treatments
+              </button>
+              <button type="button" role="tab" class="book-filter-tab" data-category="color" aria-selected="false">
+                Color
+              </button>
+              <button type="button" role="tab" class="book-filter-tab" data-category="highlights" aria-selected="false">
+                Highlights
+              </button>
+            </div>
+
             <div id="square-booking-widget" class="square-widget-frame">
               <!-- Start Square Appointments Embed Code --><script src='https://square.site/appointments/buyer/widget/afz09nqvbrr6gu/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
             </div>
