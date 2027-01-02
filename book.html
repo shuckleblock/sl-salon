@@ -151,190 +151,203 @@
         </div>
 
         <div class="book-layout">
-          <!-- Square Appointments Embed Container -->
-          <div class="book-widget-shell" id="square-booking-mount">
+          <!-- Native Square Bookings API Flow -->
+          <div class="book-widget-shell" id="booking-app">
+            <!-- Stepper -->
+            <ol class="book-stepper" aria-label="Booking progress">
+              <li class="book-step-item active" data-step="1">
+                <span class="book-step-num">1</span>
+                <span class="book-step-label">Service</span>
+              </li>
+              <li class="book-step-item" data-step="2">
+                <span class="book-step-num">2</span>
+                <span class="book-step-label">Date &amp; time</span>
+              </li>
+              <li class="book-step-item" data-step="3">
+                <span class="book-step-num">3</span>
+                <span class="book-step-label">Your details</span>
+              </li>
+            </ol>
+
+            <!-- Selected Service Summary (shown on Steps 2 & 3) -->
             <div id="selected-service-banner" class="selected-service-banner" hidden aria-live="polite">
               <div class="selected-service-main">
                 <div class="selected-service-copy">
-                  <span class="selected-service-label">Selected from menu</span>
+                  <span class="selected-service-label">Selected service</span>
                   <strong id="selected-service-name" class="selected-service-name"></strong>
                   <div class="selected-service-meta">
-                    <span id="selected-service-price" class="selected-service-price tabular"></span>
-                    <span id="selected-service-sep" class="selected-service-sep" aria-hidden="true">&middot;</span>
-                    <span id="selected-service-duration" class="selected-service-duration tabular"></span>
+                    <span id="selected-service-meta" class="selected-service-price tabular"></span>
                   </div>
-                  <p id="selected-service-guide" class="selected-service-guide"></p>
                 </div>
                 <div class="selected-service-actions">
-                  <a id="selected-service-change" href="services.html" class="selected-service-change">
-                    Change service
-                  </a>
                   <button
-                    id="selected-service-clear"
+                    id="selected-service-change"
                     type="button"
                     class="selected-service-clear"
-                    aria-label="Show all services"
                   >
-                    Show all
+                    Change service
                   </button>
                 </div>
               </div>
             </div>
 
-            <div
-              id="book-filter-bar"
-              class="book-filter-bar"
-              role="tablist"
-              aria-label="Filter booking by service type"
-            >
-              <button
-                id="book-tab-all"
-                type="button"
-                role="tab"
-                class="book-filter-tab active"
-                data-category="all"
-                aria-selected="true"
-                aria-controls="square-panel-all"
-                tabindex="0"
+            <!-- Global error banner -->
+            <div id="booking-error" class="booking-alert" role="alert" hidden></div>
+
+            <!-- STEP 1: Choose Service -->
+            <div id="book-step-service" class="book-step-panel">
+              <div
+                id="book-filter-bar"
+                class="book-filter-bar"
+                role="tablist"
+                aria-label="Filter booking by service type"
               >
-                All services
-              </button>
-              <button
-                id="book-tab-cuts"
-                type="button"
-                role="tab"
-                class="book-filter-tab"
-                data-category="cuts"
-                aria-selected="false"
-                aria-controls="square-panel-cuts"
-                tabindex="-1"
-              >
-                Cuts &amp; styling
-              </button>
-              <button
-                id="book-tab-perms"
-                type="button"
-                role="tab"
-                class="book-filter-tab"
-                data-category="perms"
-                aria-selected="false"
-                aria-controls="square-panel-perms"
-                tabindex="-1"
-              >
-                Perms &amp; straightening
-              </button>
-              <button
-                id="book-tab-treatments"
-                type="button"
-                role="tab"
-                class="book-filter-tab"
-                data-category="treatments"
-                aria-selected="false"
-                aria-controls="square-panel-treatments"
-                tabindex="-1"
-              >
-                Keratin &amp; treatments
-              </button>
-              <button
-                id="book-tab-color"
-                type="button"
-                role="tab"
-                class="book-filter-tab"
-                data-category="color"
-                aria-selected="false"
-                aria-controls="square-panel-color"
-                tabindex="-1"
-              >
-                Color
-              </button>
-              <button
-                id="book-tab-highlights"
-                type="button"
-                role="tab"
-                class="book-filter-tab"
-                data-category="highlights"
-                aria-selected="false"
-                aria-controls="square-panel-highlights"
-                tabindex="-1"
-              >
-                Highlights
-              </button>
+                <button type="button" role="tab" class="book-filter-tab active" data-category="all" aria-selected="true">
+                  All services
+                </button>
+                <button type="button" role="tab" class="book-filter-tab" data-category="cuts" aria-selected="false">
+                  Cuts &amp; styling
+                </button>
+                <button type="button" role="tab" class="book-filter-tab" data-category="perms" aria-selected="false">
+                  Perms &amp; straightening
+                </button>
+                <button type="button" role="tab" class="book-filter-tab" data-category="treatments" aria-selected="false">
+                  Keratin &amp; treatments
+                </button>
+                <button type="button" role="tab" class="book-filter-tab" data-category="color" aria-selected="false">
+                  Color
+                </button>
+                <button type="button" role="tab" class="book-filter-tab" data-category="highlights" aria-selected="false">
+                  Highlights
+                </button>
+              </div>
+
+              <div id="book-service-list" class="book-service-list" aria-live="polite">
+                <p class="book-loading-text">Loading live services from Square&hellip;</p>
+              </div>
             </div>
 
-            <div id="square-booking-widget" class="square-widget-frame">
-              <div id="square-widget-loading" class="square-widget-loading" role="status" aria-live="polite">
-                <span class="square-widget-spinner" aria-hidden="true"></span>
-                <span>Loading live availability&hellip;</span>
+            <!-- STEP 2: Pick Date & Time -->
+            <div id="book-step-datetime" class="book-step-panel" hidden>
+              <div class="book-panel-header">
+                <div>
+                  <h2 class="book-panel-title">Choose a date &amp; time</h2>
+                  <p class="book-panel-subtitle">All times shown in Central Time (Round Rock, TX)</p>
+                </div>
+                <div class="book-range-nav">
+                  <button type="button" id="book-prev-range" class="book-range-btn" disabled>
+                    &larr; Earlier
+                  </button>
+                  <button type="button" id="book-next-range" class="book-range-btn">
+                    Later &rarr;
+                  </button>
+                </div>
               </div>
-              <div
-                id="square-panel-all"
-                class="square-widget-panel"
-                role="tabpanel"
-                aria-labelledby="book-tab-all"
-                aria-hidden="false"
-                data-category="all"
-              >
-                <!-- Start Square Appointments Embed Code --><script src='https://square.site/appointments/buyer/widget/afz09nqvbrr6gu/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
+
+              <div id="book-date-strip" class="book-date-strip" role="listbox" aria-label="Available dates"></div>
+              <div id="book-time-grid" class="book-time-grid" aria-live="polite"></div>
+            </div>
+
+            <!-- STEP 3: Client Details -->
+            <div id="book-step-details" class="book-step-panel" hidden>
+              <div class="book-panel-header">
+                <div>
+                  <h2 class="book-panel-title">Complete your reservation</h2>
+                  <p id="book-selected-slot-summary" class="book-panel-subtitle tabular"></p>
+                </div>
+                <button type="button" id="book-back-to-time" class="selected-service-clear">
+                  &larr; Change time
+                </button>
               </div>
-              <div
-                id="square-panel-cuts"
-                class="square-widget-panel is-inactive"
-                role="tabpanel"
-                aria-labelledby="book-tab-cuts"
-                aria-hidden="true"
-                inert
-                data-category="cuts"
-              >
-                <!-- Start Square Appointments Embed Code --><script src='https://app.squareup.com/appointments/buyer/widget/03wl86neec2a54/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
-              </div>
-              <div
-                id="square-panel-perms"
-                class="square-widget-panel is-inactive"
-                role="tabpanel"
-                aria-labelledby="book-tab-perms"
-                aria-hidden="true"
-                inert
-                data-category="perms"
-              >
-                <!-- Start Square Appointments Embed Code --><script src='https://app.squareup.com/appointments/buyer/widget/bhhn6n9ahf9una/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
-              </div>
-              <div
-                id="square-panel-treatments"
-                class="square-widget-panel is-inactive"
-                role="tabpanel"
-                aria-labelledby="book-tab-treatments"
-                aria-hidden="true"
-                inert
-                data-category="treatments"
-              >
-                <!-- Start Square Appointments Embed Code --><script src='https://app.squareup.com/appointments/buyer/widget/bel3jpvnzp9rjz/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
-              </div>
-              <div
-                id="square-panel-color"
-                class="square-widget-panel is-inactive"
-                role="tabpanel"
-                aria-labelledby="book-tab-color"
-                aria-hidden="true"
-                inert
-                data-category="color"
-              >
-                <!-- Start Square Appointments Embed Code --><script src='https://app.squareup.com/appointments/buyer/widget/a7mxqbc0pumzpy/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
-              </div>
-              <div
-                id="square-panel-highlights"
-                class="square-widget-panel is-inactive"
-                role="tabpanel"
-                aria-labelledby="book-tab-highlights"
-                aria-hidden="true"
-                inert
-                data-category="highlights"
-              >
-                <!-- Start Square Appointments Embed Code --><script src='https://app.squareup.com/appointments/buyer/widget/7lafuegx16bvmr/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
+
+              <form id="booking-form" class="booking-form" novalidate>
+                <div class="booking-form-row">
+                  <div class="booking-field">
+                    <label for="booking-first-name">First name *</label>
+                    <input id="booking-first-name" name="firstName" type="text" autocomplete="given-name" required />
+                  </div>
+                  <div class="booking-field">
+                    <label for="booking-last-name">Last name *</label>
+                    <input id="booking-last-name" name="lastName" type="text" autocomplete="family-name" required />
+                  </div>
+                </div>
+
+                <div class="booking-form-row">
+                  <div class="booking-field">
+                    <label for="booking-email">Email *</label>
+                    <input id="booking-email" name="email" type="email" autocomplete="email" required />
+                  </div>
+                  <div class="booking-field">
+                    <label for="booking-phone">Mobile phone *</label>
+                    <input id="booking-phone" name="phone" type="tel" autocomplete="tel" placeholder="(512) 555-0199" required />
+                  </div>
+                </div>
+
+                <div class="booking-field">
+                  <label for="booking-note">Notes for Song <span class="booking-optional">(optional)</span></label>
+                  <textarea
+                    id="booking-note"
+                    name="note"
+                    rows="3"
+                    placeholder="Hair length, past color/perm history, or any requests..."
+                  ></textarea>
+                </div>
+
+                <p class="booking-form-policy">
+                  No payment is charged online today. You&rsquo;ll pay in person at the studio
+                  after your appointment. Please provide 24 hours&rsquo; notice for cancellations.
+                </p>
+
+                <button type="submit" id="booking-submit-btn" class="btn btn-primary booking-submit-btn">
+                  Confirm appointment
+                </button>
+              </form>
+            </div>
+
+            <!-- STEP 4: Confirmation -->
+            <div id="book-step-confirmed" class="book-step-panel book-confirmed" hidden>
+              <p class="eyebrow">Appointment confirmed</p>
+              <h2 class="booking-card-title">We&rsquo;ll see you at SL Salon</h2>
+              <p class="book-confirmed-lead">
+                Your appointment is booked directly on Song Lee&rsquo;s calendar. A confirmation
+                from Square is on its way.
+              </p>
+
+              <dl class="book-confirmed-details">
+                <div>
+                  <dt>Service</dt>
+                  <dd id="confirm-service"></dd>
+                </div>
+                <div>
+                  <dt>Date &amp; time</dt>
+                  <dd id="confirm-datetime" class="tabular"></dd>
+                </div>
+                <div>
+                  <dt>Duration</dt>
+                  <dd id="confirm-duration" class="tabular"></dd>
+                </div>
+                <div>
+                  <dt>Studio</dt>
+                  <dd>5808 Marostica Lane, Round Rock, TX 78665</dd>
+                </div>
+                <div>
+                  <dt>Confirmation ID</dt>
+                  <dd id="confirm-id" class="tabular"></dd>
+                </div>
+              </dl>
+
+              <div class="book-confirmed-actions">
+                <button type="button" id="confirm-add-calendar" class="btn btn-primary">
+                  Add to Calendar (.ics)
+                </button>
+                <button type="button" id="confirm-book-another" class="btn btn-secondary">
+                  Book another appointment
+                </button>
               </div>
             </div>
 
             <div class="book-widget-fallback">
-              <span>Having trouble loading the calendar?</span>
+              <span>Need help or want a quick consultation?</span>
               <a href="tel:+17343556205" class="tabular">Call or text Song at (734) 355-6205</a>
             </div>
 

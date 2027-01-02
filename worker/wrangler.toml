@@ -1,0 +1,6 @@
+name = "sl-salon-booking"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+SQUARE_LOCATION_ID = "LFPT19E920Q14"

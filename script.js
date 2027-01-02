@@ -4,19 +4,10 @@
 
 const BOOKING_URL = 'book.html';
 
-/* Square Appointments config (category widgets are statically mounted in book.html) */
+/* Cloudflare Worker backed by Square Bookings API */
 const SQUARE_CONFIG = {
-  // Reference list of the 6 static Square Appointments embeds mounted in book.html.
-  // Keep all 6 <script> tags statically in book.html so Square renders inline iframes reliably.
-  widgetScriptUrl: 'https://square.site/appointments/buyer/widget/afz09nqvbrr6gu/LFPT19E920Q14.js',
-  categoryWidgets: {
-    all: 'https://square.site/appointments/buyer/widget/afz09nqvbrr6gu/LFPT19E920Q14.js',
-    cuts: 'https://app.squareup.com/appointments/buyer/widget/03wl86neec2a54/LFPT19E920Q14.js',
-    perms: 'https://app.squareup.com/appointments/buyer/widget/bhhn6n9ahf9una/LFPT19E920Q14.js',
-    treatments: 'https://app.squareup.com/appointments/buyer/widget/bel3jpvnzp9rjz/LFPT19E920Q14.js',
-    color: 'https://app.squareup.com/appointments/buyer/widget/a7mxqbc0pumzpy/LFPT19E920Q14.js',
-    highlights: 'https://app.squareup.com/appointments/buyer/widget/7lafuegx16bvmr/LFPT19E920Q14.js'
-  },
+  apiBaseUrl: 'https://sl-salon-booking.healthpath-navigator.workers.dev',
+  timezone: 'America/Chicago',
   // Optional Square eGift Card URL (unhides #book-gift-row on book.html when set):
   giftCardUrl: ''
 };
@@ -920,6 +911,42 @@ function findServiceById(serviceId) {
   return null;
 }
 
+function formatPriceLabel(priceCents, startingAt) {
+  if (priceCents === null || priceCents === undefined) return 'Price varies';
+  const dollars = Math.round(priceCents / 100);
+  return startingAt ? `$${dollars}+` : `$${dollars}`;
+}
+
+function normalizeServiceKey(str) {
+  return String(str || '')
+    .toLowerCase()
+    .replace(/&amp;/g, 'and')
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]/g, '');
+}
+
+function buildIcsFile({ title, startIso, durationMinutes, bookingId }) {
+  const start = new Date(startIso);
+  const end = new Date(start.getTime() + (durationMinutes || 60) * 60000);
+  const fmt = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//SL Salon//Booking//EN',
+    'BEGIN:VEVENT',
+    `UID:${bookingId || Date.now()}@slsalon`,
+    `DTSTAMP:${fmt(new Date())}`,
+    `DTSTART:${fmt(start)}`,
+    `DTEND:${fmt(end)}`,
+    `SUMMARY:${title} — SL Salon (Song Lee)`,
+    'LOCATION:5808 Marostica Lane, Round Rock, TX 78665',
+    'DESCRIPTION:Appointment with Master Stylist Song Lee at SL Salon. Questions or changes: (734) 355-6205.',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ];
+  return lines.join('\r\n');
+}
+
 function initSquareBooking() {
   const giftRow = document.getElementById('book-gift-row');
   const giftLink = document.getElementById('book-gift-link');
@@ -930,246 +957,469 @@ function initSquareBooking() {
     giftRow.hidden = false;
   }
 
-  const widgetContainer = document.getElementById('square-booking-widget');
-  const mountEl = document.getElementById('square-booking-mount');
-  const filterBar = document.getElementById('book-filter-bar');
-  const loadingEl = document.getElementById('square-widget-loading');
+  const app = document.getElementById('booking-app');
+  if (!app) return;
+
+  const apiBase = SQUARE_CONFIG.apiBaseUrl;
+  const tz = SQUARE_CONFIG.timezone || 'America/Chicago';
+
+  const stepItems = Array.from(app.querySelectorAll('.book-step-item'));
+  const stepService = document.getElementById('book-step-service');
+  const stepDatetime = document.getElementById('book-step-datetime');
+  const stepDetails = document.getElementById('book-step-details');
+  const stepConfirmed = document.getElementById('book-step-confirmed');
+
   const bannerEl = document.getElementById('selected-service-banner');
   const bannerName = document.getElementById('selected-service-name');
-  const bannerPrice = document.getElementById('selected-service-price');
-  const bannerSep = document.getElementById('selected-service-sep');
-  const bannerDuration = document.getElementById('selected-service-duration');
-  const bannerGuide = document.getElementById('selected-service-guide');
+  const bannerMeta = document.getElementById('selected-service-meta');
   const bannerChange = document.getElementById('selected-service-change');
-  const bannerClear = document.getElementById('selected-service-clear');
 
-  if (!widgetContainer) return;
+  const errorEl = document.getElementById('booking-error');
+  const filterTabs = Array.from(app.querySelectorAll('.book-filter-tab'));
+  const serviceListEl = document.getElementById('book-service-list');
+  const dateStripEl = document.getElementById('book-date-strip');
+  const timeGridEl = document.getElementById('book-time-grid');
+  const prevRangeBtn = document.getElementById('book-prev-range');
+  const nextRangeBtn = document.getElementById('book-next-range');
 
-  const panels = Array.from(widgetContainer.querySelectorAll('.square-widget-panel'));
-  const tabs = filterBar ? Array.from(filterBar.querySelectorAll('.book-filter-tab')) : [];
-  const availableCategories = new Set(panels.map((p) => p.getAttribute('data-category')));
-  const loadedCategories = new Set();
-  let currentCategory = 'all';
-  let loadingFallbackDone = false;
+  const slotSummaryEl = document.getElementById('book-selected-slot-summary');
+  const backToTimeBtn = document.getElementById('book-back-to-time');
+  const bookingForm = document.getElementById('booking-form');
+  const submitBtn = document.getElementById('booking-submit-btn');
 
-  function syncLoadingVisibility() {
-    if (!loadingEl) return;
-    loadingEl.hidden = loadingFallbackDone || loadedCategories.has(currentCategory);
-  }
+  const confirmServiceEl = document.getElementById('confirm-service');
+  const confirmDatetimeEl = document.getElementById('confirm-datetime');
+  const confirmDurationEl = document.getElementById('confirm-duration');
+  const confirmIdEl = document.getElementById('confirm-id');
+  const confirmCalendarBtn = document.getElementById('confirm-add-calendar');
+  const confirmAnotherBtn = document.getElementById('confirm-book-another');
 
-  function markCategoryLoaded(cat) {
-    if (!cat) return;
-    loadedCategories.add(cat);
-    syncLoadingVisibility();
-  }
-
-  function watchPanelIframe(panel) {
-    const cat = panel.getAttribute('data-category');
-    if (!cat) return;
-
-    function bindIframe(iframe) {
-      if (!iframe || iframe.dataset.slLoadBound) return;
-      iframe.dataset.slLoadBound = '1';
-      iframe.addEventListener('load', () => markCategoryLoaded(cat), { once: true });
-      // Square iframes sometimes finish loading before DOMContentLoaded
-      if (iframe.offsetHeight > 120) {
-        markCategoryLoaded(cat);
-      }
-    }
-
-    const existing = panel.querySelector('iframe');
-    if (existing) bindIframe(existing);
-
-    if ('MutationObserver' in window) {
-      const obs = new MutationObserver(() => {
-        const iframe = panel.querySelector('iframe');
-        if (iframe) {
-          bindIframe(iframe);
-          obs.disconnect();
-        }
+  const localMetaByKey = new Map();
+  for (const [cat, items] of Object.entries(SERVICES_DATA)) {
+    for (const item of items) {
+      localMetaByKey.set(normalizeServiceKey(item.name), {
+        id: item.id,
+        category: cat,
+        startingAt: item.startingAt,
+        desc: item.desc
       });
-      obs.observe(panel, { childList: true, subtree: true });
     }
   }
 
-  panels.forEach(watchPanelIframe);
+  let catalogServices = [];
+  let activeFilter = 'all';
+  let selectedService = null;
+  let rangeOffsetDays = 0;
+  let groupedSlots = new Map();
+  let selectedSlot = null;
+  let confirmedBooking = null;
 
-  // Safety timeout so loading text never lingers if an embed is slow or blocked
-  window.setTimeout(() => {
-    loadingFallbackDone = true;
-    syncLoadingVisibility();
-  }, 4500);
-
-  function scrollActiveTabIntoView(tab) {
-    if (!filterBar || !tab || filterBar.scrollWidth <= filterBar.clientWidth) return;
-    const barRect = filterBar.getBoundingClientRect();
-    const tabRect = tab.getBoundingClientRect();
-    const targetLeft =
-      filterBar.scrollLeft + (tabRect.left - barRect.left) - (barRect.width - tabRect.width) / 2;
-    filterBar.scrollLeft = Math.max(0, targetLeft);
+  function showError(msg) {
+    if (!errorEl) return;
+    if (!msg) {
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+    } else {
+      errorEl.textContent = msg;
+      errorEl.hidden = false;
+    }
   }
 
-  function selectCategory(category, { updateHash = false, focusTab = false } = {}) {
-    const validCat = availableCategories.has(category) ? category : 'all';
-    currentCategory = validCat;
+  function setStep(stepNum) {
+    showError('');
+    stepService.hidden = stepNum !== 1;
+    stepDatetime.hidden = stepNum !== 2;
+    stepDetails.hidden = stepNum !== 3;
+    stepConfirmed.hidden = stepNum !== 4;
 
-    let activeTab = null;
-    tabs.forEach((tab) => {
-      const isActive = tab.getAttribute('data-category') === validCat;
-      tab.classList.toggle('active', isActive);
-      tab.setAttribute('aria-selected', String(isActive));
-      tab.setAttribute('tabindex', isActive ? '0' : '-1');
-      if (isActive) activeTab = tab;
+    if (bannerEl) {
+      bannerEl.hidden = !(selectedService && (stepNum === 2 || stepNum === 3));
+    }
+
+    stepItems.forEach((el) => {
+      const n = Number(el.getAttribute('data-step'));
+      el.classList.toggle('active', n === stepNum);
+      el.classList.toggle('completed', n < stepNum);
+    });
+  }
+
+  function formatDateKey(iso) {
+    const d = new Date(iso);
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(d);
+    const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+    return `${map.year}-${map.month}-${map.day}`;
+  }
+
+  function formatWeekday(iso) {
+    return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(new Date(iso));
+  }
+
+  function formatShortDate(iso) {
+    return new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(
+      new Date(iso)
+    );
+  }
+
+  function formatFullDateTime(iso) {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      timeZoneName: 'short'
+    }).format(new Date(iso));
+  }
+
+  function formatTimeOnly(iso) {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      hour: 'numeric',
+      minute: '2-digit'
+    }).format(new Date(iso));
+  }
+
+  function renderServiceChoices() {
+    if (!serviceListEl) return;
+    const filtered =
+      activeFilter === 'all'
+        ? catalogServices
+        : catalogServices.filter((s) => s.category === activeFilter);
+
+    if (!filtered.length) {
+      serviceListEl.innerHTML =
+        '<p class="book-empty-text">No online services found in this category.</p>';
+      return;
+    }
+
+    serviceListEl.innerHTML = filtered
+      .map((svc) => {
+        const price = formatPriceLabel(svc.priceCents, svc.startingAt);
+        const dur = formatDuration(svc.durationMinutes);
+        return `
+          <button type="button" class="book-service-item" data-variation-id="${svc.variationId}">
+            <span class="book-service-item-copy">
+              <span class="book-service-item-name">${svc.name}</span>
+              <span class="book-service-item-desc">${svc.description || ''}</span>
+            </span>
+            <span class="book-service-item-meta tabular">
+              <span class="book-service-item-price">${price}</span>
+              <span class="book-service-item-duration">${dur}</span>
+            </span>
+          </button>
+        `;
+      })
+      .join('');
+
+    serviceListEl.querySelectorAll('.book-service-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const varId = btn.getAttribute('data-variation-id');
+        const svc = catalogServices.find((s) => s.variationId === varId);
+        if (svc) selectServiceAndLoadTimes(svc);
+      });
+    });
+  }
+
+  function renderTimeSlotsForDate(dateKey) {
+    dateStripEl.querySelectorAll('.book-date-pill').forEach((btn) => {
+      const isSelected = btn.getAttribute('data-date-key') === dateKey;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-selected', String(isSelected));
     });
 
-    panels.forEach((panel) => {
-      const isInactive = panel.getAttribute('data-category') !== validCat;
-      panel.classList.toggle('is-inactive', isInactive);
-      panel.setAttribute('aria-hidden', String(isInactive));
-      if (isInactive) {
-        panel.setAttribute('inert', '');
-        panel.inert = true;
-      } else {
-        panel.removeAttribute('inert');
-        panel.inert = false;
+    const slots = groupedSlots.get(dateKey) || [];
+    if (!slots.length) {
+      timeGridEl.innerHTML =
+        '<p class="book-empty-text">No open times on this date. Try another day or click Later.</p>';
+      return;
+    }
+
+    timeGridEl.innerHTML = slots
+      .map(
+        (slot, idx) => `
+          <button type="button" class="book-time-slot tabular" data-slot-idx="${idx}">
+            ${formatTimeOnly(slot.startAt)}
+          </button>
+        `
+      )
+      .join('');
+
+    timeGridEl.querySelectorAll('.book-time-slot').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-slot-idx'));
+        selectedSlot = slots[idx];
+        if (!selectedSlot) return;
+        if (slotSummaryEl) {
+          slotSummaryEl.textContent = `${formatFullDateTime(selectedSlot.startAt)} · ${formatDuration(selectedSlot.durationMinutes)}`;
+        }
+        setStep(3);
+      });
+    });
+  }
+
+  async function loadAvailability() {
+    if (!selectedService) return;
+    showError('');
+    prevRangeBtn.disabled = rangeOffsetDays <= 0;
+    dateStripEl.innerHTML = '';
+    timeGridEl.innerHTML = '<p class="book-loading-text">Checking Song&rsquo;s live openings&hellip;</p>';
+
+    const startTarget = new Date(Date.now() + rangeOffsetDays * 24 * 60 * 60 * 1000);
+    const dateParam = formatDateKey(startTarget.toISOString());
+
+    try {
+      const res = await fetch(
+        `${apiBase}/api/availability?variationId=${encodeURIComponent(selectedService.variationId)}&date=${encodeURIComponent(dateParam)}&days=14`
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not load availability.');
+
+      groupedSlots = new Map();
+      for (const slot of data.slots || []) {
+        const key = formatDateKey(slot.startAt);
+        if (!groupedSlots.has(key)) groupedSlots.set(key, []);
+        groupedSlots.get(key).push(slot);
       }
-    });
 
-    if (activeTab) {
-      scrollActiveTabIntoView(activeTab);
-      if (focusTab) activeTab.focus();
-    }
+      const dateKeys = Array.from(groupedSlots.keys()).sort();
+      if (!dateKeys.length) {
+        dateStripEl.innerHTML = '';
+        timeGridEl.innerHTML =
+          '<p class="book-empty-text">No openings in this 2-week window. Click <strong>Later &rarr;</strong> to check upcoming weeks, or call/text (734) 355-6205.</p>';
+        return;
+      }
 
-    syncLoadingVisibility();
+      dateStripEl.innerHTML = dateKeys
+        .map((key) => {
+          const sampleIso = groupedSlots.get(key)[0].startAt;
+          return `
+            <button type="button" role="option" class="book-date-pill" data-date-key="${key}" aria-selected="false">
+              <span class="book-date-weekday">${formatWeekday(sampleIso)}</span>
+              <span class="book-date-day tabular">${formatShortDate(sampleIso)}</span>
+            </button>
+          `;
+        })
+        .join('');
 
-    if (updateHash && window.history && window.history.replaceState) {
-      const nextUrl =
-        validCat === 'all' ? window.location.pathname : `${window.location.pathname}#${validCat}`;
-      window.history.replaceState(null, '', nextUrl);
+      dateStripEl.querySelectorAll('.book-date-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          renderTimeSlotsForDate(btn.getAttribute('data-date-key'));
+        });
+      });
+
+      renderTimeSlotsForDate(dateKeys[0]);
+    } catch (err) {
+      timeGridEl.innerHTML = '';
+      showError(
+        `${err.message || 'Unable to reach Square availability right now.'} Please try again or call/text (734) 355-6205.`
+      );
     }
   }
 
-  function activateTabCategory(cat, opts = {}) {
-    const targetCat = availableCategories.has(cat) ? cat : 'all';
-    if (bannerEl && targetCat !== currentCategory) {
-      bannerEl.hidden = true;
+  function selectServiceAndLoadTimes(svc) {
+    selectedService = svc;
+    selectedSlot = null;
+    rangeOffsetDays = 0;
+
+    if (bannerName) bannerName.textContent = svc.name;
+    if (bannerMeta) {
+      const price = formatPriceLabel(svc.priceCents, svc.startingAt);
+      const dur = formatDuration(svc.durationMinutes);
+      bannerMeta.textContent = dur ? `${price} · ${dur}` : price;
     }
-    selectCategory(targetCat, opts);
+
+    setStep(2);
+    loadAvailability();
   }
 
-  tabs.forEach((tab) => {
+  filterTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
-      const cat = tab.getAttribute('data-category') || 'all';
-      activateTabCategory(cat, { updateHash: cat !== currentCategory });
-    });
-  });
-
-  if (filterBar && tabs.length) {
-    filterBar.addEventListener('keydown', (e) => {
-      const currentIdx = tabs.indexOf(document.activeElement);
-      if (currentIdx === -1) return;
-
-      let nextIdx = -1;
-      if (e.key === 'ArrowRight') {
-        nextIdx = (currentIdx + 1) % tabs.length;
-      } else if (e.key === 'ArrowLeft') {
-        nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
-      } else if (e.key === 'Home') {
-        nextIdx = 0;
-      } else if (e.key === 'End') {
-        nextIdx = tabs.length - 1;
-      }
-
-      if (nextIdx !== -1) {
-        e.preventDefault();
-        const nextCat = tabs[nextIdx].getAttribute('data-category') || 'all';
-        activateTabCategory(nextCat, { updateHash: true, focusTab: true });
-      }
-    });
-  }
-
-  // Handle ?service=<id>, ?category=<cat>, and #<cat> deep links from services.html / portfolio.html
-  const params = new URLSearchParams(window.location.search);
-  const serviceId = (params.get('service') || '').trim().toLowerCase();
-  const queryCategory = (params.get('category') || '').trim().toLowerCase();
-  const hashCategory = window.location.hash.replace('#', '').trim().toLowerCase();
-  const selectedService = findServiceById(serviceId);
-
-  if (selectedService && bannerEl && bannerName && bannerPrice) {
-    const durationText = formatDuration(selectedService.durationMin);
-    const categoryLabel = CATEGORY_LABELS[selectedService.category] || 'selected services';
-
-    bannerName.textContent = selectedService.name;
-    bannerPrice.textContent = selectedService.startingAt
-      ? `$${selectedService.price}+ starting rate`
-      : `$${selectedService.price} standard rate`;
-
-    if (bannerDuration && bannerSep) {
-      if (durationText) {
-        bannerDuration.textContent = `Est. ${durationText}`;
-        bannerDuration.hidden = false;
-        bannerSep.hidden = false;
-      } else {
-        bannerDuration.textContent = '';
-        bannerDuration.hidden = true;
-        bannerSep.hidden = true;
-      }
-    }
-
-    if (bannerGuide) {
-      bannerGuide.textContent = '';
-      bannerGuide.append(`Filtered to ${categoryLabel} below \u2014 tap `);
-      const strongEl = document.createElement('strong');
-      strongEl.textContent = selectedService.name;
-      bannerGuide.append(strongEl);
-      bannerGuide.append(' in the scheduler to pick your time.');
-    }
-
-    if (bannerChange) {
-      bannerChange.href = `services.html#${selectedService.category}`;
-    }
-
-    bannerEl.hidden = false;
-  }
-
-  if (bannerClear && bannerEl) {
-    bannerClear.addEventListener('click', () => {
-      bannerEl.hidden = true;
-      selectCategory('all', { updateHash: true });
-    });
-  }
-
-  const validQueryCat = availableCategories.has(queryCategory) ? queryCategory : '';
-  const validHashCat = availableCategories.has(hashCategory) ? hashCategory : '';
-  const initialCategory = selectedService?.category || validQueryCat || validHashCat || 'all';
-  selectCategory(initialCategory, { updateHash: false });
-
-  window.addEventListener('hashchange', () => {
-    const nextHash = window.location.hash.replace('#', '').trim().toLowerCase();
-    const targetCat = availableCategories.has(nextHash) ? nextHash : 'all';
-    if (targetCat !== currentCategory) {
-      if (bannerEl) bannerEl.hidden = true;
-      selectCategory(targetCat, { updateHash: false });
-    }
-  });
-
-  if (mountEl && (selectedService || validQueryCat || (validHashCat && validHashCat !== 'all'))) {
-    if (window.innerWidth <= 920) {
-      const prefersReduced =
-        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.requestAnimationFrame(() => {
-        const headerHeight = document.getElementById('site-header')?.offsetHeight || 72;
-        const mountTop = mountEl.getBoundingClientRect().top + window.scrollY;
-        const targetY = Math.max(0, mountTop - headerHeight - 12);
-        if (targetY > window.scrollY + 80) {
-          window.scrollTo({
-            top: targetY,
-            behavior: prefersReduced ? 'auto' : 'smooth'
-          });
-        }
+      activeFilter = tab.getAttribute('data-category') || 'all';
+      filterTabs.forEach((t) => {
+        const isActive = t === tab;
+        t.classList.toggle('active', isActive);
+        t.setAttribute('aria-selected', String(isActive));
       });
+      renderServiceChoices();
+    });
+  });
+
+  bannerChange?.addEventListener('click', () => {
+    setStep(1);
+    renderServiceChoices();
+  });
+
+  backToTimeBtn?.addEventListener('click', () => {
+    setStep(2);
+  });
+
+  prevRangeBtn?.addEventListener('click', () => {
+    rangeOffsetDays = Math.max(0, rangeOffsetDays - 14);
+    loadAvailability();
+  });
+
+  nextRangeBtn?.addEventListener('click', () => {
+    rangeOffsetDays += 14;
+    loadAvailability();
+  });
+
+  bookingForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!selectedService || !selectedSlot) return;
+
+    const firstName = bookingForm.firstName.value.trim();
+    const lastName = bookingForm.lastName.value.trim();
+    const email = bookingForm.email.value.trim();
+    const phone = bookingForm.phone.value.trim();
+    const note = bookingForm.note.value.trim();
+
+    if (!firstName || !lastName) {
+      showError('Please enter your first and last name.');
+      return;
     }
-  }
+    if (!email || !email.includes('@')) {
+      showError('Please enter a valid email address for your confirmation.');
+      return;
+    }
+    if (phone.replace(/\D/g, '').length < 10) {
+      showError('Please enter a 10-digit mobile phone number.');
+      return;
+    }
+
+    showError('');
+    submitBtn.disabled = true;
+    const origText = submitBtn.textContent;
+    submitBtn.textContent = 'Confirming with Square…';
+
+    try {
+      const res = await fetch(`${apiBase}/api/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          variationId: selectedSlot.serviceVariationId || selectedService.variationId,
+          variationVersion: selectedSlot.serviceVariationVersion ?? selectedService.variationVersion,
+          startAt: selectedSlot.startAt,
+          durationMinutes: selectedSlot.durationMinutes || selectedService.durationMinutes,
+          teamMemberId: selectedSlot.teamMemberId || selectedService.teamMemberIds?.[0] || '',
+          firstName,
+          lastName,
+          email,
+          phone,
+          note
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'That time slot could not be booked. Please pick another time.');
+      }
+
+      confirmedBooking = {
+        id: data.booking.id,
+        serviceName: selectedService.name,
+        startAt: data.booking.startAt || selectedSlot.startAt,
+        durationMinutes: data.booking.durationMinutes || selectedSlot.durationMinutes
+      };
+
+      if (confirmServiceEl) confirmServiceEl.textContent = confirmedBooking.serviceName;
+      if (confirmDatetimeEl) confirmDatetimeEl.textContent = formatFullDateTime(confirmedBooking.startAt);
+      if (confirmDurationEl) confirmDurationEl.textContent = formatDuration(confirmedBooking.durationMinutes);
+      if (confirmIdEl) confirmIdEl.textContent = confirmedBooking.id;
+
+      bookingForm.reset();
+      setStep(4);
+    } catch (err) {
+      showError(err.message || 'Unable to complete booking. Please try another time or call (734) 355-6205.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = origText;
+    }
+  });
+
+  confirmCalendarBtn?.addEventListener('click', () => {
+    if (!confirmedBooking) return;
+    const ics = buildIcsFile({
+      title: confirmedBooking.serviceName,
+      startIso: confirmedBooking.startAt,
+      durationMinutes: confirmedBooking.durationMinutes,
+      bookingId: confirmedBooking.id
+    });
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'sl-salon-appointment.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  confirmAnotherBtn?.addEventListener('click', () => {
+    selectedService = null;
+    selectedSlot = null;
+    confirmedBooking = null;
+    setStep(1);
+    renderServiceChoices();
+  });
+
+  (async () => {
+    try {
+      const res = await fetch(`${apiBase}/api/services`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not load Square services.');
+
+      catalogServices = (data.services || []).map((svc) => {
+        const local = localMetaByKey.get(normalizeServiceKey(svc.baseName || svc.name));
+        return {
+          ...svc,
+          localId: local?.id || svc.slug,
+          category: local?.category || 'cuts',
+          startingAt: local ? local.startingAt : svc.pricingType === 'VARIABLE_PRICING',
+          description: svc.description || local?.desc || ''
+        };
+      });
+
+      const params = new URLSearchParams(window.location.search);
+      const requestedId = (params.get('service') || '').trim().toLowerCase();
+      const hashCategory = window.location.hash.replace('#', '').trim().toLowerCase();
+
+      if (hashCategory && ['cuts', 'perms', 'treatments', 'color', 'highlights'].includes(hashCategory)) {
+        activeFilter = hashCategory;
+        filterTabs.forEach((t) => {
+          const isActive = t.getAttribute('data-category') === activeFilter;
+          t.classList.toggle('active', isActive);
+          t.setAttribute('aria-selected', String(isActive));
+        });
+      }
+
+      if (requestedId) {
+        const localTarget = findServiceById(requestedId);
+        const targetKey = localTarget ? normalizeServiceKey(localTarget.name) : normalizeServiceKey(requestedId);
+        const matched = catalogServices.find(
+          (s) => s.localId === requestedId || normalizeServiceKey(s.baseName || s.name) === targetKey
+        );
+
+        if (matched) {
+          selectServiceAndLoadTimes(matched);
+          return;
+        }
+      }
+
+      setStep(1);
+      renderServiceChoices();
+    } catch (err) {
+      serviceListEl.innerHTML = '';
+      showError(
+        `${err.message || 'Unable to load live booking calendar.'} Please call or text Song at (734) 355-6205 to reserve.`
+      );
+    }
+  })();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
