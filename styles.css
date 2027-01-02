@@ -1818,12 +1818,24 @@ button {
 }
 
 .square-widget-frame {
+  position: relative;
   width: 100%;
   min-height: 640px;
 }
 
-.square-widget-panel[hidden] {
-  display: none;
+.square-widget-panel {
+  width: 100%;
+}
+
+.square-widget-panel.is-inactive {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .square-widget-panel iframe {

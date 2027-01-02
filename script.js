@@ -758,7 +758,9 @@ function initSquareBooking() {
     });
 
     panels.forEach((panel) => {
-      panel.hidden = panel.getAttribute('data-category') !== validCat;
+      const isInactive = panel.getAttribute('data-category') !== validCat;
+      panel.classList.toggle('is-inactive', isInactive);
+      panel.setAttribute('aria-hidden', String(isInactive));
     });
 
     if (updateHash && window.history && window.history.replaceState) {
