@@ -4,3 +4,8 @@ compatibility_date = "2026-01-01"
 
 [vars]
 SQUARE_LOCATION_ID = "LFPT19E920Q14"
+SQUARE_APP_ID = "sq0idp-ULX7l5_IVqQmNAGsMzjbjg"
+
+[[kv_namespaces]]
+binding = "SQUARE_KV"
+id = "28384f3f26ab4074a5cdac882c395684"

@@ -1,19 +1,38 @@
 /* ==========================================================================
    SL Salon — Cloudflare Worker for Square Appointments Bookings API
-   Handles:
+   Uses Square OAuth (buyer-level scopes, NO APPOINTMENTS_ALL_WRITE) with
+   Cloudflare KV auto-refresh so CreateBooking works on Square Free ($0/mo).
+
+   Endpoints:
      GET  /api/health
      GET  /api/services
      GET  /api/availability?variationId=...&date=YYYY-MM-DD&days=14
      POST /api/bookings
-   Secrets (set in Cloudflare, never committed):
-     SQUARE_ACCESS_TOKEN
-   Vars:
-     SQUARE_LOCATION_ID (defaults to LFPT19E920Q14)
+     GET  /oauth/start
+     GET  /oauth/callback
+
+   Bindings:
+     KV:     SQUARE_KV
+     Vars:   SQUARE_LOCATION_ID, SQUARE_APP_ID
+     Secret: SQUARE_APP_SECRET (and optional fallback SQUARE_ACCESS_TOKEN)
    ========================================================================== */
 
 const SQUARE_API_BASE = 'https://connect.squareup.com';
 const SQUARE_VERSION = '2025-10-16';
 const DEFAULT_LOCATION_ID = 'LFPT19E920Q14';
+const KV_TOKEN_KEY = 'square_oauth_tokens';
+
+// Buyer-level scopes for Square Free ($0/mo) — intentionally excludes APPOINTMENTS_ALL_WRITE
+const OAUTH_SCOPES = [
+  'APPOINTMENTS_READ',
+  'APPOINTMENTS_WRITE',
+  'APPOINTMENTS_ALL_READ',
+  'APPOINTMENTS_BUSINESS_SETTINGS_READ',
+  'CUSTOMERS_READ',
+  'CUSTOMERS_WRITE',
+  'ITEMS_READ',
+  'MERCHANT_PROFILE_READ'
+].join(' ');
 
 const ALLOWED_ORIGINS = new Set([
   'https://shuckleblock.github.io',
@@ -46,15 +65,80 @@ function jsonResponse(request, data, status = 200, extraHeaders = {}) {
   });
 }
 
-async function squareFetch(env, path, options = {}) {
-  if (!env.SQUARE_ACCESS_TOKEN) {
-    throw new Error('Square API token is not configured on this worker.');
+function htmlResponse(html, status = 200) {
+  return new Response(html, {
+    status,
+    headers: { 'Content-Type': 'text/html; charset=utf-8' }
+  });
+}
+
+async function refreshOAuthToken(env, refreshToken) {
+  const res = await fetch(`${SQUARE_API_BASE}/oauth2/token`, {
+    method: 'POST',
+    headers: {
+      'Square-Version': SQUARE_VERSION,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      client_id: env.SQUARE_APP_ID,
+      client_secret: env.SQUARE_APP_SECRET,
+      grant_type: 'refresh_token',
+      refresh_token: refreshToken
+    })
+  });
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok || !payload.access_token) {
+    throw new Error(payload.message || payload.errors?.[0]?.detail || 'Failed to refresh Square OAuth token.');
   }
+
+  const record = {
+    access_token: payload.access_token,
+    refresh_token: payload.refresh_token || refreshToken,
+    expires_at: payload.expires_at,
+    merchant_id: payload.merchant_id || '',
+    updated_at: new Date().toISOString()
+  };
+
+  if (env.SQUARE_KV) {
+    await env.SQUARE_KV.put(KV_TOKEN_KEY, JSON.stringify(record));
+  }
+  return record;
+}
+
+async function getSquareToken(env) {
+  if (env.SQUARE_KV) {
+    const raw = await env.SQUARE_KV.get(KV_TOKEN_KEY);
+    if (raw) {
+      const stored = JSON.parse(raw);
+      const expiresMs = stored.expires_at ? Date.parse(stored.expires_at) : 0;
+      const refreshThresholdMs = 24 * 60 * 60 * 1000; // Refresh if within 24h of expiry
+      if (stored.access_token && (!expiresMs || expiresMs - Date.now() > refreshThresholdMs)) {
+        return { token: stored.access_token, mode: 'oauth', expiresAt: stored.expires_at || null };
+      }
+      if (stored.refresh_token && env.SQUARE_APP_ID && env.SQUARE_APP_SECRET) {
+        const refreshed = await refreshOAuthToken(env, stored.refresh_token);
+        return { token: refreshed.access_token, mode: 'oauth', expiresAt: refreshed.expires_at || null };
+      }
+      if (stored.access_token) {
+        return { token: stored.access_token, mode: 'oauth', expiresAt: stored.expires_at || null };
+      }
+    }
+  }
+
+  if (env.SQUARE_ACCESS_TOKEN) {
+    return { token: env.SQUARE_ACCESS_TOKEN, mode: 'pat', expiresAt: null };
+  }
+
+  throw new Error('Square is not connected yet. Visit /oauth/start to authorize Square.');
+}
+
+async function squareFetch(env, path, options = {}) {
+  const { token } = await getSquareToken(env);
 
   const res = await fetch(`${SQUARE_API_BASE}${path}`, {
     method: options.method || 'GET',
     headers: {
-      Authorization: `Bearer ${env.SQUARE_ACCESS_TOKEN}`,
+      Authorization: `Bearer ${token}`,
       'Square-Version': SQUARE_VERSION,
       'Content-Type': 'application/json',
       ...(options.headers || {})
@@ -88,6 +172,100 @@ function slugify(str) {
     .replace(/&/g, 'and')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+async function handleOAuthStart(request, env, url) {
+  if (!env.SQUARE_APP_ID || !env.SQUARE_APP_SECRET || !env.SQUARE_KV) {
+    return htmlResponse(
+      '<h1>Square OAuth not configured</h1><p>Missing SQUARE_APP_ID, SQUARE_APP_SECRET, or SQUARE_KV binding.</p>',
+      500
+    );
+  }
+
+  const state = crypto.randomUUID();
+  await env.SQUARE_KV.put(`oauth_state:${state}`, '1', { expirationTtl: 600 });
+
+  const redirectUri = `${url.origin}/oauth/callback`;
+  const authUrl = new URL(`${SQUARE_API_BASE}/oauth2/authorize`);
+  authUrl.searchParams.set('client_id', env.SQUARE_APP_ID);
+  authUrl.searchParams.set('scope', OAUTH_SCOPES);
+  authUrl.searchParams.set('session', 'false');
+  authUrl.searchParams.set('state', state);
+  authUrl.searchParams.set('redirect_uri', redirectUri);
+
+  return Response.redirect(authUrl.toString(), 302);
+}
+
+async function handleOAuthCallback(request, env, url) {
+  const error = url.searchParams.get('error');
+  if (error) {
+    const desc = url.searchParams.get('error_description') || error;
+    return htmlResponse(
+      `<h1>Square authorization cancelled</h1><p>${desc}</p><p><a href="/oauth/start">Try again</a></p>`,
+      400
+    );
+  }
+
+  const code = (url.searchParams.get('code') || '').trim();
+  const state = (url.searchParams.get('state') || '').trim();
+  if (!code || !state) {
+    return htmlResponse('<h1>Missing code or state</h1><p><a href="/oauth/start">Start over</a></p>', 400);
+  }
+
+  const validState = await env.SQUARE_KV.get(`oauth_state:${state}`);
+  if (!validState) {
+    return htmlResponse(
+      '<h1>Expired or invalid authorization state</h1><p><a href="/oauth/start">Try connecting again</a></p>',
+      400
+    );
+  }
+  await env.SQUARE_KV.delete(`oauth_state:${state}`);
+
+  const redirectUri = `${url.origin}/oauth/callback`;
+  const tokenRes = await fetch(`${SQUARE_API_BASE}/oauth2/token`, {
+    method: 'POST',
+    headers: {
+      'Square-Version': SQUARE_VERSION,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      client_id: env.SQUARE_APP_ID,
+      client_secret: env.SQUARE_APP_SECRET,
+      code,
+      grant_type: 'authorization_code',
+      redirect_uri: redirectUri
+    })
+  });
+
+  const payload = await tokenRes.json().catch(() => ({}));
+  if (!tokenRes.ok || !payload.access_token) {
+    const detail = payload.message || payload.errors?.[0]?.detail || `HTTP ${tokenRes.status}`;
+    return htmlResponse(
+      `<h1>Square token exchange failed</h1><p>${detail}</p><p><a href="/oauth/start">Try again</a></p>`,
+      500
+    );
+  }
+
+  await env.SQUARE_KV.put(
+    KV_TOKEN_KEY,
+    JSON.stringify({
+      access_token: payload.access_token,
+      refresh_token: payload.refresh_token || '',
+      expires_at: payload.expires_at || '',
+      merchant_id: payload.merchant_id || '',
+      updated_at: new Date().toISOString()
+    })
+  );
+
+  return htmlResponse(`<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>Square Connected — SL Salon</title></head>
+<body style="font-family:system-ui,sans-serif;max-width:520px;margin:64px auto;padding:0 24px;color:#1f1a17;">
+  <h1>Square Connected</h1>
+  <p>SL Salon is now authorized with buyer-level Square Appointments permissions (works on Square Free, auto-refreshes automatically).</p>
+  <p><a href="https://shuckleblock.github.io/sl-salon/book.html" style="color:#8b5e3c;font-weight:600;">Open SL Salon Booking Page &rarr;</a></p>
+</body>
+</html>`);
 }
 
 async function fetchTeamMemberId(env, locationId) {
@@ -191,7 +369,6 @@ async function handleGetAvailability(request, env, locationId, url) {
 
   let startDate;
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
-    // Anchor at 06:00 UTC (~midnight America/Chicago) and clamp to now + 5m if in the past
     const parsed = new Date(`${dateParam}T05:00:00Z`);
     startDate = parsed.getTime() > now.getTime() ? parsed : new Date(now.getTime() + 5 * 60 * 1000);
   } else {
@@ -255,7 +432,6 @@ async function findOrCreateCustomer(env, { firstName, lastName, email, phone }) 
   const cleanEmail = (email || '').trim().toLowerCase();
   const cleanPhone = normalizePhone(phone);
 
-  // 1. Search by email first, then phone
   if (cleanEmail) {
     const searchRes = await squareFetch(env, '/v2/customers/search', {
       method: 'POST',
@@ -290,7 +466,6 @@ async function findOrCreateCustomer(env, { firstName, lastName, email, phone }) 
     }
   }
 
-  // 2. Create a new Square customer profile
   const createBody = {
     idempotency_key: crypto.randomUUID(),
     given_name: firstName.trim(),
@@ -415,11 +590,30 @@ export default {
     const locationId = env.SQUARE_LOCATION_ID || DEFAULT_LOCATION_ID;
 
     try {
+      if (url.pathname === '/oauth/start' && request.method === 'GET') {
+        return await handleOAuthStart(request, env, url);
+      }
+
+      if (url.pathname === '/oauth/callback' && request.method === 'GET') {
+        return await handleOAuthCallback(request, env, url);
+      }
+
       if (url.pathname === '/api/health' && request.method === 'GET') {
+        let authMode = 'none';
+        let tokenExpiresAt = null;
+        try {
+          const info = await getSquareToken(env);
+          authMode = info.mode;
+          tokenExpiresAt = info.expiresAt;
+        } catch {
+          authMode = 'none';
+        }
         return jsonResponse(request, {
           ok: true,
           locationId,
-          tokenConfigured: Boolean(env.SQUARE_ACCESS_TOKEN)
+          authMode,
+          oauthConfigured: Boolean(env.SQUARE_APP_ID && env.SQUARE_APP_SECRET && env.SQUARE_KV),
+          tokenExpiresAt
         });
       }
 
