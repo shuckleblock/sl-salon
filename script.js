@@ -744,50 +744,26 @@ function initSquareBooking() {
 
   if (!widgetContainer) return;
 
-  const defaultUrl = (SQUARE_CONFIG.categoryWidgets?.all || SQUARE_CONFIG.widgetScriptUrl || '').trim();
-  let mountedUrl = defaultUrl;
-
-  function mountWidgetUrl(url) {
-    const targetUrl = (url || '').trim() || defaultUrl;
-    if (!targetUrl || targetUrl === mountedUrl) return;
-    mountedUrl = targetUrl;
-    widgetContainer.innerHTML = '';
-    const script = document.createElement('script');
-    script.src = targetUrl;
-    script.async = true;
-    widgetContainer.appendChild(script);
-  }
-
-  // Check if any category-specific Advanced Widgets have been configured
-  const categoryWidgets = SQUARE_CONFIG.categoryWidgets || {};
-  const configuredCategories = Object.entries(categoryWidgets).filter(
-    ([key, val]) => key !== 'all' && typeof val === 'string' && val.trim().length > 0
-  );
-
+  const panels = Array.from(widgetContainer.querySelectorAll('.square-widget-panel'));
   const tabs = filterBar ? Array.from(filterBar.querySelectorAll('.book-filter-tab')) : [];
-  if (filterBar && configuredCategories.length > 0) {
-    filterBar.hidden = false;
-    tabs.forEach((tab) => {
-      const cat = tab.getAttribute('data-category');
-      if (cat !== 'all' && !(categoryWidgets[cat] || '').trim()) {
-        tab.hidden = true;
-      }
-    });
-  }
+  const availableCategories = new Set(panels.map((p) => p.getAttribute('data-category')));
 
-  function selectCategory(category, { updateHash = false, serviceOverrideUrl = '' } = {}) {
-    const validCat = categoryWidgets[category] && categoryWidgets[category].trim() ? category : 'all';
+  function selectCategory(category, { updateHash = false } = {}) {
+    const validCat = availableCategories.has(category) ? category : 'all';
+
     tabs.forEach((tab) => {
       const isActive = tab.getAttribute('data-category') === validCat;
       tab.classList.toggle('active', isActive);
       tab.setAttribute('aria-selected', String(isActive));
     });
 
-    const targetUrl = serviceOverrideUrl || (categoryWidgets[validCat] || '').trim() || defaultUrl;
-    mountWidgetUrl(targetUrl);
+    panels.forEach((panel) => {
+      panel.hidden = panel.getAttribute('data-category') !== validCat;
+    });
 
     if (updateHash && window.history && window.history.replaceState) {
-      const nextUrl = validCat === 'all' ? window.location.pathname : `${window.location.pathname}#${validCat}`;
+      const nextUrl =
+        validCat === 'all' ? window.location.pathname : `${window.location.pathname}#${validCat}`;
       window.history.replaceState(null, '', nextUrl);
     }
   }
@@ -821,15 +797,8 @@ function initSquareBooking() {
     });
   }
 
-  const serviceWidgetUrl =
-    selectedService && SQUARE_CONFIG.serviceWidgets
-      ? (SQUARE_CONFIG.serviceWidgets[selectedService.id] || '').trim()
-      : '';
-
   const initialCategory = selectedService?.category || hashCategory || 'all';
-  if (serviceWidgetUrl || (initialCategory !== 'all' && (categoryWidgets[initialCategory] || '').trim())) {
-    selectCategory(initialCategory, { updateHash: false, serviceOverrideUrl: serviceWidgetUrl });
-  }
+  selectCategory(initialCategory, { updateHash: false });
 }
 
 document.addEventListener('DOMContentLoaded', () => {

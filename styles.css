@@ -1819,7 +1819,17 @@ button {
 
 .square-widget-frame {
   width: 100%;
-  min-height: 560px;
+  min-height: 640px;
+}
+
+.square-widget-panel[hidden] {
+  display: none;
+}
+
+.square-widget-panel iframe {
+  width: 100%;
+  min-height: 680px;
+  border: 0;
 }
 
 .book-fallback-card {
