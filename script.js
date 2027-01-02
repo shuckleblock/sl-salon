@@ -1043,6 +1043,26 @@ function initSquareBooking() {
     });
   }
 
+  function scrollBookingIntoCenter() {
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.requestAnimationFrame(() => {
+      const headerHeight = document.getElementById('site-header')?.offsetHeight || 72;
+      const rect = app.getBoundingClientRect();
+      const appTop = rect.top + window.scrollY;
+      const availableHeight = window.innerHeight - headerHeight;
+      const targetY =
+        rect.height < availableHeight
+          ? appTop - headerHeight - (availableHeight - rect.height) / 2
+          : appTop - headerHeight - 16;
+
+      window.scrollTo({
+        top: Math.max(0, Math.round(targetY)),
+        behavior: prefersReduced ? 'auto' : 'smooth'
+      });
+    });
+  }
+
   function formatDateKey(iso) {
     const d = new Date(iso);
     const parts = new Intl.DateTimeFormat('en-CA', {
@@ -1214,6 +1234,10 @@ function initSquareBooking() {
       });
 
       renderTimeSlotsForDate(dateKeys[0]);
+      if (pendingCenterScroll) {
+        pendingCenterScroll = false;
+        scrollBookingIntoCenter();
+      }
     } catch (err) {
       timeGridEl.innerHTML = '';
       showError(
@@ -1222,10 +1246,13 @@ function initSquareBooking() {
     }
   }
 
+  let pendingCenterScroll = false;
+
   function selectServiceAndLoadTimes(svc) {
     selectedService = svc;
     selectedSlot = null;
     rangeOffsetDays = 0;
+    pendingCenterScroll = true;
 
     if (bannerName) bannerName.textContent = svc.name;
     if (bannerMeta) {
@@ -1235,6 +1262,7 @@ function initSquareBooking() {
     }
 
     setStep(2);
+    scrollBookingIntoCenter();
     loadAvailability();
   }
 
