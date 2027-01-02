@@ -24,9 +24,9 @@ Color,Touch Up & Haircut,"Root color refresh paired with a customized salon hair
 Color,Hair Manicure,"Translucent Korean gloss treatment that coats hair with gentle tone and shine.",100,Starts at,90,Yes
 Color,Men's Color & Haircut,"Natural grey blending or custom tone paired with a tailored men's haircut.",80,Starts at,75,Yes
 Color,Color & Partial Highlight,"All-over color paired with partial highlights covering roughly half the head.",160,Starts at,150,Yes
-Color,Color, Partial Highlight & Haircut,"All-over color with partial highlights covering roughly half the head plus a haircut.",180,Starts at,180,Yes
+Color,"Color, Partial Highlight & Haircut","All-over color with partial highlights covering roughly half the head plus a haircut.",180,Starts at,180,Yes
 Color,Color & Full Highlight,"All-over color paired with full dimensional highlights and shadow-root blending.",230,Starts at,180,Yes
-Color,Color, Full Highlight & Haircut,"All-over color with full dimensional highlights finished with a customized haircut.",250,Starts at,210,Yes
+Color,"Color, Full Highlight & Haircut","All-over color with full dimensional highlights finished with a customized haircut.",250,Starts at,210,Yes
 Color,Color Correction,"Custom corrective color formulation to rebalance uneven tones and restore consistency.",120,Starts at,180,Yes
 Highlights,Partial Highlight,"Placed foils to add natural brightness around the crown and face.",100,Starts at,120,Yes
 Highlights,Full Highlight,"Full dimensional foil work for even contrast and brightening throughout.",160,Starts at,150,Yes

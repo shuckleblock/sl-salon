@@ -141,29 +141,44 @@
           <h1 class="section-title">Reserve time with Song Lee</h1>
           <p class="book-lead">
             Choose your service and preferred time below. Final pricing for perms, Japanese Magic
-            Straightening, keratin treatments, and color is confirmed in person based on hair
-            length and density, with checkout at the studio via card, Apple Pay, Google Pay, or
-            cash.
+            Straightening, keratin, and color is confirmed in person based on hair length and density.
           </p>
+          <ul class="book-reassurance-strip" aria-label="Booking highlights">
+            <li>No online prepayment</li>
+            <li>Pay in studio (card, Apple/Google Pay, cash)</li>
+            <li>24h cancellation notice</li>
+          </ul>
         </div>
 
         <div class="book-layout">
           <!-- Square Appointments Embed Container -->
           <div class="book-widget-shell" id="square-booking-mount">
-            <div id="selected-service-banner" class="selected-service-banner" hidden>
-              <div class="selected-service-copy">
-                <span class="selected-service-label">Selected from menu</span>
-                <strong id="selected-service-name" class="selected-service-name"></strong>
-                <span id="selected-service-price" class="selected-service-price tabular"></span>
+            <div id="selected-service-banner" class="selected-service-banner" hidden aria-live="polite">
+              <div class="selected-service-main">
+                <div class="selected-service-copy">
+                  <span class="selected-service-label">Selected from menu</span>
+                  <strong id="selected-service-name" class="selected-service-name"></strong>
+                  <div class="selected-service-meta">
+                    <span id="selected-service-price" class="selected-service-price tabular"></span>
+                    <span id="selected-service-sep" class="selected-service-sep" aria-hidden="true">&middot;</span>
+                    <span id="selected-service-duration" class="selected-service-duration tabular"></span>
+                  </div>
+                  <p id="selected-service-guide" class="selected-service-guide"></p>
+                </div>
+                <div class="selected-service-actions">
+                  <a id="selected-service-change" href="services.html" class="selected-service-change">
+                    Change service
+                  </a>
+                  <button
+                    id="selected-service-clear"
+                    type="button"
+                    class="selected-service-clear"
+                    aria-label="Show all services"
+                  >
+                    Show all
+                  </button>
+                </div>
               </div>
-              <button
-                id="selected-service-clear"
-                type="button"
-                class="selected-service-clear"
-                aria-label="Clear selected service"
-              >
-                Clear
-              </button>
             </div>
 
             <div
@@ -172,46 +187,157 @@
               role="tablist"
               aria-label="Filter booking by service type"
             >
-              <button type="button" role="tab" class="book-filter-tab active" data-category="all" aria-selected="true">
+              <button
+                id="book-tab-all"
+                type="button"
+                role="tab"
+                class="book-filter-tab active"
+                data-category="all"
+                aria-selected="true"
+                aria-controls="square-panel-all"
+                tabindex="0"
+              >
                 All services
               </button>
-              <button type="button" role="tab" class="book-filter-tab" data-category="cuts" aria-selected="false">
+              <button
+                id="book-tab-cuts"
+                type="button"
+                role="tab"
+                class="book-filter-tab"
+                data-category="cuts"
+                aria-selected="false"
+                aria-controls="square-panel-cuts"
+                tabindex="-1"
+              >
                 Cuts &amp; styling
               </button>
-              <button type="button" role="tab" class="book-filter-tab" data-category="perms" aria-selected="false">
+              <button
+                id="book-tab-perms"
+                type="button"
+                role="tab"
+                class="book-filter-tab"
+                data-category="perms"
+                aria-selected="false"
+                aria-controls="square-panel-perms"
+                tabindex="-1"
+              >
                 Perms &amp; straightening
               </button>
-              <button type="button" role="tab" class="book-filter-tab" data-category="treatments" aria-selected="false">
-                Treatments
+              <button
+                id="book-tab-treatments"
+                type="button"
+                role="tab"
+                class="book-filter-tab"
+                data-category="treatments"
+                aria-selected="false"
+                aria-controls="square-panel-treatments"
+                tabindex="-1"
+              >
+                Keratin &amp; treatments
               </button>
-              <button type="button" role="tab" class="book-filter-tab" data-category="color" aria-selected="false">
+              <button
+                id="book-tab-color"
+                type="button"
+                role="tab"
+                class="book-filter-tab"
+                data-category="color"
+                aria-selected="false"
+                aria-controls="square-panel-color"
+                tabindex="-1"
+              >
                 Color
               </button>
-              <button type="button" role="tab" class="book-filter-tab" data-category="highlights" aria-selected="false">
+              <button
+                id="book-tab-highlights"
+                type="button"
+                role="tab"
+                class="book-filter-tab"
+                data-category="highlights"
+                aria-selected="false"
+                aria-controls="square-panel-highlights"
+                tabindex="-1"
+              >
                 Highlights
               </button>
             </div>
 
             <div id="square-booking-widget" class="square-widget-frame">
-              <div class="square-widget-panel" data-category="all">
+              <div id="square-widget-loading" class="square-widget-loading" role="status" aria-live="polite">
+                <span class="square-widget-spinner" aria-hidden="true"></span>
+                <span>Loading live availability&hellip;</span>
+              </div>
+              <div
+                id="square-panel-all"
+                class="square-widget-panel"
+                role="tabpanel"
+                aria-labelledby="book-tab-all"
+                aria-hidden="false"
+                data-category="all"
+              >
                 <!-- Start Square Appointments Embed Code --><script src='https://square.site/appointments/buyer/widget/afz09nqvbrr6gu/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
               </div>
-              <div class="square-widget-panel is-inactive" data-category="cuts" aria-hidden="true">
+              <div
+                id="square-panel-cuts"
+                class="square-widget-panel is-inactive"
+                role="tabpanel"
+                aria-labelledby="book-tab-cuts"
+                aria-hidden="true"
+                inert
+                data-category="cuts"
+              >
                 <!-- Start Square Appointments Embed Code --><script src='https://app.squareup.com/appointments/buyer/widget/03wl86neec2a54/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
               </div>
-              <div class="square-widget-panel is-inactive" data-category="perms" aria-hidden="true">
+              <div
+                id="square-panel-perms"
+                class="square-widget-panel is-inactive"
+                role="tabpanel"
+                aria-labelledby="book-tab-perms"
+                aria-hidden="true"
+                inert
+                data-category="perms"
+              >
                 <!-- Start Square Appointments Embed Code --><script src='https://app.squareup.com/appointments/buyer/widget/bhhn6n9ahf9una/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
               </div>
-              <div class="square-widget-panel is-inactive" data-category="treatments" aria-hidden="true">
+              <div
+                id="square-panel-treatments"
+                class="square-widget-panel is-inactive"
+                role="tabpanel"
+                aria-labelledby="book-tab-treatments"
+                aria-hidden="true"
+                inert
+                data-category="treatments"
+              >
                 <!-- Start Square Appointments Embed Code --><script src='https://app.squareup.com/appointments/buyer/widget/bel3jpvnzp9rjz/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
               </div>
-              <div class="square-widget-panel is-inactive" data-category="color" aria-hidden="true">
+              <div
+                id="square-panel-color"
+                class="square-widget-panel is-inactive"
+                role="tabpanel"
+                aria-labelledby="book-tab-color"
+                aria-hidden="true"
+                inert
+                data-category="color"
+              >
                 <!-- Start Square Appointments Embed Code --><script src='https://app.squareup.com/appointments/buyer/widget/a7mxqbc0pumzpy/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
               </div>
-              <div class="square-widget-panel is-inactive" data-category="highlights" aria-hidden="true">
+              <div
+                id="square-panel-highlights"
+                class="square-widget-panel is-inactive"
+                role="tabpanel"
+                aria-labelledby="book-tab-highlights"
+                aria-hidden="true"
+                inert
+                data-category="highlights"
+              >
                 <!-- Start Square Appointments Embed Code --><script src='https://app.squareup.com/appointments/buyer/widget/7lafuegx16bvmr/LFPT19E920Q14.js'></script><!-- End Square Appointments Embed Code -->
               </div>
             </div>
+
+            <div class="book-widget-fallback">
+              <span>Having trouble loading the calendar?</span>
+              <a href="tel:+17343556205" class="tabular">Call or text Song at (734) 355-6205</a>
+            </div>
+
             <noscript>
               <div class="book-fallback-card">
                 <p class="eyebrow">JavaScript required</p>
@@ -262,6 +388,15 @@
                   <p class="studio-detail-value tabular">
                     <a href="tel:+17343556205">(734) 355-6205</a><br />
                     English &amp; Korean spoken
+                  </p>
+                </div>
+
+                <div>
+                  <p class="studio-detail-label">Perms, straightening &amp; color prep</p>
+                  <p class="studio-detail-value">
+                    Unsure which option fits your hair history (previous bleach, dye, or perm)?
+                    Text Song a photo at <a href="tel:+17343556205" class="tabular">(734) 355-6205</a>
+                    before booking.
                   </p>
                 </div>
 
