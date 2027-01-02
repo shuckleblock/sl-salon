@@ -538,8 +538,8 @@ button {
   color: var(--accent);
 }
 
-.page-section-top {
-  padding-top: 56px;
+section.page-section-top {
+  padding-top: 28px;
 }
 
 @media (max-width: 920px) {
@@ -547,8 +547,8 @@ button {
     grid-template-columns: 1fr;
   }
 
-  .page-section-top {
-    padding-top: 40px;
+  section.page-section-top {
+    padding-top: 20px;
   }
 }
 
@@ -556,7 +556,7 @@ button {
    Hero Section
    ========================================================================== */
 .hero {
-  padding: 48px 0 80px;
+  padding: 28px 0 80px;
 }
 
 .hero-grid {
@@ -2806,7 +2806,7 @@ html.js-ready .reveal.in-view {
   }
 
   .hero {
-    padding: 40px 0 56px;
+    padding: 20px 0 56px;
   }
 
   .philosophy,
